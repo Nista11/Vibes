@@ -1,0 +1,48 @@
+package org.cyberasap.vibes.domain;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Entity
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+@Table(name="user_info")
+public class UserInfo {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false)
+    private String email;
+
+    @Column(nullable = false)
+    private String password;
+
+    private String refreshToken;
+
+    private LocalDateTime refreshTokenCreationDate;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "user_info_authority",
+            joinColumns = @JoinColumn(name = "user_info_id", referencedColumnName = "id"),
+            foreignKey = @ForeignKey(name="fk_authority_id",
+                    foreignKeyDefinition = "FOREIGN KEY (authority_id) REFERENCES authority(id) ON DELETE CASCADE"),
+            inverseJoinColumns = @JoinColumn(name = "authority_id", referencedColumnName = "id"),
+            inverseForeignKey = @ForeignKey(name="fk_user_info_id",
+                    foreignKeyDefinition = "FOREIGN KEY (user_info_id) REFERENCES user_info(id) ON DELETE CASCADE"),
+            indexes = {@Index(name = "user_info_id_user_info_authority_index", columnList = "user_info_id")}
+    )
+    private List<Authority> roles;
+}
