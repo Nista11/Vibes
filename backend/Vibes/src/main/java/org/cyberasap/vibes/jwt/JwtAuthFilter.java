@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.cyberasap.vibes.domain.UserInfo;
+import org.cyberasap.vibes.domain.UserInfoDetails;
 import org.cyberasap.vibes.service.UserInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -41,6 +42,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             accessToken = authHeader.substring(7);
+            // TODO: first check if it is expired, if yes, set expired true, and set new expiration date further, to avoid exception
             username = jwtUtil.extractUsername(accessToken);
 
             if (refreshHeader != null && refreshHeader.startsWith("Token ")) {
@@ -52,8 +54,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             UserDetails userDetails = userInfoService.loadUserByUsername(username);
 
             if (jwtUtil.isUsernameValid(accessToken, userDetails)) {
-                String userRefreshToken = ((UserInfo)userDetails).getRefreshToken();
-                LocalDateTime userRefreshTokenCreationDate = ((UserInfo)userDetails).getRefreshTokenCreationDate();
+                String userRefreshToken = ((UserInfoDetails)userDetails).getRefreshToken();
+                LocalDateTime userRefreshTokenCreationDate = ((UserInfoDetails)userDetails).getRefreshTokenCreationDate();
 
                 if (userRefreshToken == null ||
                         (userRefreshToken.equals(refreshToken) &&

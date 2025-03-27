@@ -33,7 +33,7 @@ public class UserInfo {
 
     private LocalDateTime refreshTokenCreationDate;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
             name = "user_info_authority",
             joinColumns = @JoinColumn(name = "user_info_id", referencedColumnName = "id"),

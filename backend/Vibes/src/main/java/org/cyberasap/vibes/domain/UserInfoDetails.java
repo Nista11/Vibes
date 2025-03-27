@@ -1,9 +1,10 @@
 package org.cyberasap.vibes.domain;
 
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -13,11 +14,17 @@ public class UserInfoDetails implements UserDetails {
     private String username; // Actually the email
     private String password;
     private List<GrantedAuthority> authorities;
+    @Getter
+    private String refreshToken;
+    @Getter
+    private LocalDateTime refreshTokenCreationDate;
 
     public UserInfoDetails(UserInfo userInfo) {
         this.username = userInfo.getEmail(); // Use email as username
         this.password = userInfo.getPassword();
         this.authorities = new ArrayList<>(userInfo.getRoles());
+        this.refreshToken = userInfo.getRefreshToken();
+        this.refreshTokenCreationDate = userInfo.getRefreshTokenCreationDate();
     }
 
     @Override
