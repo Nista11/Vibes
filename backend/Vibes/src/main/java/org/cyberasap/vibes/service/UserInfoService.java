@@ -47,16 +47,17 @@ public class UserInfoService implements UserDetailsService {
                 .getRoles();
     }
 
-    public void registerUser(RegisterRequest registerRequest) throws Exception {
+    public boolean registerUser(RegisterRequest registerRequest) throws Exception {
         Optional<UserInfo> alreadyFoundUserInfo = repository.findByEmail(registerRequest.getEmail());
 
         if (alreadyFoundUserInfo.isPresent()) {
-            throw new Exception("Email already in use");
+            return false;
         }
 
         Authority userAuthority = authorityRepository.findAuthorityByRole(Authority.ROLE_USER)
                 .orElseThrow(() -> new Exception("Authority not found"));
 
+        // TODO: add isEnabled field and RegisterCode field for sending code to email to check authenticity
         UserInfo userInfo = UserInfo.builder()
                 .name(registerRequest.getName())
                 .email(registerRequest.getEmail())
@@ -65,6 +66,8 @@ public class UserInfoService implements UserDetailsService {
                 .build();
 
         repository.save(userInfo);
+
+        return true;
     }
 
     public String generateNewRefreshToken(String email) throws UsernameNotFoundException  {

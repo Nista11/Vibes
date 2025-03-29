@@ -5,6 +5,7 @@ import org.cyberasap.vibes.domain.*;
 import org.cyberasap.vibes.jwt.JwtUtil;
 import org.cyberasap.vibes.service.UserInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,8 +29,13 @@ public class UserController {
     private AuthenticationManager authenticationManager;
 
     @PostMapping("/register")
-    public void registerUser(@RequestBody @Valid RegisterRequest registerRequest) throws Exception {
-        userInfoService.registerUser(registerRequest);
+    public ResponseEntity<?> registerUser(@RequestBody @Valid RegisterRequest registerRequest) throws Exception {
+        boolean result = userInfoService.registerUser(registerRequest);
+        if (!result) {
+            return ResponseEntity.badRequest().body(new CustomException("Email is already used!"));
+        } else {
+            return ResponseEntity.ok().build();
+        }
     }
 
     @GetMapping("/get")
