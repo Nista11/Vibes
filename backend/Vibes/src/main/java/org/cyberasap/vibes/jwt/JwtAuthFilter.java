@@ -1,5 +1,6 @@
 package org.cyberasap.vibes.jwt;
 
+import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,13 +17,15 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.Date;
 
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final UserInfoService userInfoService;
     private final JwtUtil jwtUtil;
+    private static final long REFRESH_TOKEN_EXPIRE_DURATION = 31L * 24 * 60 * 60 * 1000; // 31 days
 
     @Autowired
     public JwtAuthFilter(UserInfoService userInfoService, JwtUtil jwtUtil) {
@@ -30,38 +33,44 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         this.jwtUtil = jwtUtil;
     }
 
+    // when there are auth issues, it throws unhandled exception, and skips other logic
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
         String refreshHeader = request.getHeader("X-Refresh");
 
-        String accessToken = null;
-        String refreshToken = null;
-        String username = null;
+        if (authHeader != null && refreshHeader != null) {
+            String accessToken = null;
+            String refreshToken = null;
+            String username = null;
+            boolean accessTokenIsExpired = false;
 
 
-        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            accessToken = authHeader.substring(7);
-            // TODO: first check if it is expired, if yes, set expired true, and set new expiration date further, to avoid exception
-            username = jwtUtil.extractUsername(accessToken);
+            if (authHeader.startsWith("Bearer ")) {
+                accessToken = authHeader.substring(7);
+                try {
+                    username = jwtUtil.extractUsername(accessToken);
+                } catch (ExpiredJwtException e) {
+                    // at this point, the token is valid except the expiry date
+                    // if it would be invalid (not properly signed for example) it would throw an error
+                    username = e.getClaims().getSubject();
+                    accessTokenIsExpired = true;
+                }
 
-            if (refreshHeader != null && refreshHeader.startsWith("Token ")) {
-                refreshToken = refreshHeader.substring(6);
+                if (refreshHeader.startsWith("Token ")) {
+                    refreshToken = refreshHeader.substring(6);
+                }
             }
-        }
 
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = userInfoService.loadUserByUsername(username);
+            if (username != null && refreshToken != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                UserDetails userDetails = userInfoService.loadUserByUsername(username);
 
-            if (jwtUtil.isUsernameValid(accessToken, userDetails)) {
-                String userRefreshToken = ((UserInfoDetails)userDetails).getRefreshToken();
-                LocalDateTime userRefreshTokenCreationDate = ((UserInfoDetails)userDetails).getRefreshTokenCreationDate();
+                String userRefreshToken = ((UserInfoDetails) userDetails).getRefreshToken();
+                Date userRefreshTokenCreationDate = ((UserInfoDetails) userDetails).getRefreshTokenCreationDate();
 
-                if (userRefreshToken == null ||
-                        (userRefreshToken.equals(refreshToken) &&
-                                userRefreshTokenCreationDate.isAfter(LocalDateTime.now()))) {
+                if (userRefreshToken.equals(refreshToken) && isRefreshTokenExpired(userRefreshTokenCreationDate)) {
 
-                    if (jwtUtil.isTokenExpired(accessToken)) { // new access token and refresh token
+                    if (accessTokenIsExpired) { // new access token and refresh token
                         String newRefreshToken = userInfoService.generateNewRefreshToken(username);
                         String newAccessToken = jwtUtil.generateToken(username);
 
@@ -80,5 +89,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private boolean isRefreshTokenExpired(Date refreshTokenCreationDate) {
+        return refreshTokenCreationDate.getTime() + REFRESH_TOKEN_EXPIRE_DURATION > System.currentTimeMillis();
     }
 }

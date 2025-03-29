@@ -7,6 +7,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Date;
 import java.util.List;
 
 public class UserInfoDetails implements UserDetails {
@@ -17,7 +18,7 @@ public class UserInfoDetails implements UserDetails {
     @Getter
     private String refreshToken;
     @Getter
-    private LocalDateTime refreshTokenCreationDate;
+    private Date refreshTokenCreationDate;
 
     public UserInfoDetails(UserInfo userInfo) {
         this.username = userInfo.getEmail(); // Use email as username

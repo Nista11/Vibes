@@ -6,7 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -31,7 +31,7 @@ public class UserInfo {
 
     private String refreshToken;
 
-    private LocalDateTime refreshTokenCreationDate;
+    private Date refreshTokenCreationDate;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

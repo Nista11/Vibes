@@ -14,8 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
-import java.time.LocalDateTime;
 import java.util.Base64;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -81,7 +81,7 @@ public class UserInfoService implements UserDetailsService {
 
         UserInfo userInfo = userInfoOptional.get();
         userInfo.setRefreshToken(newRefreshToken);
-        userInfo.setRefreshTokenCreationDate(LocalDateTime.now());
+        userInfo.setRefreshTokenCreationDate(new Date(System.currentTimeMillis()));
         repository.save(userInfo);
 
         return newRefreshToken;
