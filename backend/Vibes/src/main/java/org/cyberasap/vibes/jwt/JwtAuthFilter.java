@@ -5,7 +5,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.cyberasap.vibes.domain.UserInfo;
 import org.cyberasap.vibes.domain.UserInfoDetails;
 import org.cyberasap.vibes.service.UserInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +16,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
 @Component
@@ -37,7 +35,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
-        String refreshHeader = request.getHeader("X-Refresh");
+        String refreshHeader = request.getHeader("X-Refresh-Token");
 
         if (authHeader != null && refreshHeader != null) {
             String accessToken = null;
