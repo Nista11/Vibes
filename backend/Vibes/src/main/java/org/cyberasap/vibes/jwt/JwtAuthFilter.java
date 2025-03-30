@@ -66,7 +66,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 String userRefreshToken = ((UserInfoDetails) userDetails).getRefreshToken();
                 Date userRefreshTokenCreationDate = ((UserInfoDetails) userDetails).getRefreshTokenCreationDate();
 
-                if (userRefreshToken.equals(refreshToken) && isRefreshTokenExpired(userRefreshTokenCreationDate)) {
+                // if refreshToken is null, fails (when user registers but never logs in, so no refresh token is not created yet)
+                if (userRefreshToken.equals(refreshToken) && isRefreshTokenStillValid(userRefreshTokenCreationDate)) {
 
                     if (accessTokenIsExpired) { // new access token and refresh token
                         String newRefreshToken = userInfoService.generateNewRefreshToken(username);
@@ -89,7 +90,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
-    private boolean isRefreshTokenExpired(Date refreshTokenCreationDate) {
+    private boolean isRefreshTokenStillValid(Date refreshTokenCreationDate) {
         return refreshTokenCreationDate.getTime() + REFRESH_TOKEN_EXPIRE_DURATION > System.currentTimeMillis();
     }
 }
