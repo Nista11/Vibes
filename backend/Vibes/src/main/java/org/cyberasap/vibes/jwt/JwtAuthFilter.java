@@ -43,47 +43,52 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             String username = null;
             boolean accessTokenIsExpired = false;
 
-
-            if (authHeader.startsWith("Bearer ")) {
-                accessToken = authHeader.substring(7);
-                try {
-                    username = jwtUtil.extractUsername(accessToken);
-                } catch (ExpiredJwtException e) {
-                    // at this point, the token is valid except the expiry date
-                    // if it would be invalid (not properly signed for example) it would throw an error
-                    username = e.getClaims().getSubject();
-                    accessTokenIsExpired = true;
-                }
-
-                if (refreshHeader.startsWith("Token ")) {
-                    refreshToken = refreshHeader.substring(6);
-                }
-            }
-
-            if (username != null && refreshToken != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                UserDetails userDetails = userInfoService.loadUserByUsername(username);
-
-                String userRefreshToken = ((UserInfoDetails) userDetails).getRefreshToken();
-                Date userRefreshTokenCreationDate = ((UserInfoDetails) userDetails).getRefreshTokenCreationDate();
-
-                // if refreshToken is null, fails (when user registers but never logs in, so no refresh token is not created yet)
-                if (userRefreshToken.equals(refreshToken) && isRefreshTokenStillValid(userRefreshTokenCreationDate)) {
-
-                    if (accessTokenIsExpired) { // new access token and refresh token
-                        String newRefreshToken = userInfoService.generateNewRefreshToken(username);
-                        String newAccessToken = jwtUtil.generateToken(username);
-
-                        response.setHeader("X-Refresh-Token", newRefreshToken);
-                        response.setHeader("X-Access-Token", newAccessToken);
+            try {
+                if (authHeader.startsWith("Bearer ")) {
+                    accessToken = authHeader.substring(7);
+                    try {
+                        username = jwtUtil.extractUsername(accessToken);
+                    } catch (ExpiredJwtException e) {
+                        // at this point, the token is valid except the expiry date
+                        // if it would be invalid (not properly signed for example) it would throw an error
+                        username = e.getClaims().getSubject();
+                        accessTokenIsExpired = true;
                     }
 
-                    UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                            userDetails,
-                            null,
-                            userDetails.getAuthorities());
-                    authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                    if (refreshHeader.startsWith("Token ")) {
+                        refreshToken = refreshHeader.substring(6);
+                    }
                 }
+
+                if (username != null && refreshToken != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                    UserDetails userDetails = userInfoService.loadUserByUsername(username);
+
+                    if (userDetails.isEnabled()) { // account registered, but email not verified
+                        String userRefreshToken = ((UserInfoDetails) userDetails).getRefreshToken();
+                        Date userRefreshTokenCreationDate = ((UserInfoDetails) userDetails).getRefreshTokenCreationDate();
+
+                        // if refreshToken is null, fails (when user registers but never logs in, so no refresh token is not created yet)
+                        if (userRefreshToken.equals(refreshToken) && isRefreshTokenStillValid(userRefreshTokenCreationDate)) {
+
+                            if (accessTokenIsExpired) { // new access token and refresh token
+                                String newRefreshToken = userInfoService.generateNewRefreshToken(username);
+                                String newAccessToken = jwtUtil.generateToken(username);
+
+                                response.setHeader("X-Refresh-Token", newRefreshToken);
+                                response.setHeader("X-Access-Token", newAccessToken);
+                            }
+
+                            UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
+                                    userDetails,
+                                    null,
+                                    userDetails.getAuthorities());
+                            authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                            SecurityContextHolder.getContext().setAuthentication(authToken);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                System.out.println("JwtAuthFilter exception: " + e.getMessage());
             }
         }
 

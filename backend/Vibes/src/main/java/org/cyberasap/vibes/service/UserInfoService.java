@@ -1,9 +1,6 @@
 package org.cyberasap.vibes.service;
 
-import org.cyberasap.vibes.domain.Authority;
-import org.cyberasap.vibes.domain.RegisterRequest;
-import org.cyberasap.vibes.domain.UserInfo;
-import org.cyberasap.vibes.domain.UserInfoDetails;
+import org.cyberasap.vibes.domain.*;
 import org.cyberasap.vibes.repository.IAuthorityRepository;
 import org.cyberasap.vibes.repository.IUserInfoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +20,9 @@ import java.util.Optional;
 public class UserInfoService implements UserDetailsService {
 
     @Autowired
+    private VerificationAttemptService verificationAttemptService;
+
+    @Autowired
     private IUserInfoRepository repository;
 
     @Autowired
@@ -36,6 +36,13 @@ public class UserInfoService implements UserDetailsService {
         Optional<UserInfo> userDetail = repository.findByEmail(username); // Assuming 'email' is used as username
 
         return userDetail.map(UserInfoDetails::new)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+    }
+
+    public UserInfo loadUserInfoByUsername(String username) throws UsernameNotFoundException {
+        Optional<UserInfo> userInfo = repository.findByEmail(username); // Assuming 'email' is used as username
+
+        return userInfo
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
     }
 
@@ -57,15 +64,16 @@ public class UserInfoService implements UserDetailsService {
         Authority userAuthority = authorityRepository.findAuthorityByRole(Authority.ROLE_USER)
                 .orElseThrow(() -> new Exception("Authority not found"));
 
-        // TODO: add isEnabled field and RegisterCode field for sending code to email to check authenticity
         UserInfo userInfo = UserInfo.builder()
                 .name(registerRequest.getName())
                 .email(registerRequest.getEmail())
                 .password(encoder.encode(registerRequest.getPassword()))
                 .roles(List.of(userAuthority))
+                .isEnabled(false)
                 .build();
 
-        repository.save(userInfo);
+        UserInfo savedUser = repository.save(userInfo);
+        verificationAttemptService.createVerificationAttempt(savedUser);
 
         return true;
     }
@@ -88,5 +96,46 @@ public class UserInfoService implements UserDetailsService {
         repository.save(userInfo);
 
         return newRefreshToken;
+    }
+
+    public void verifyUser(VerificationRequest verificationRequest) throws Exception {
+        try {
+            UserInfo user = loadUserInfoByUsername(verificationRequest.getEmail());
+            if (!encoder.matches(verificationRequest.getPassword(), user.getPassword())) {
+                throw new Exception("Invalid credentials");
+            }
+
+            if (user.isEnabled()) {
+                throw new Exception("User is already verified");
+            }
+
+            verificationAttemptService.verify(verificationRequest.getEmail(), verificationRequest.getVerificationCode());
+
+            user.setEnabled(true);
+            repository.save(user);
+        } catch (UsernameNotFoundException e) {
+            throw new Exception("Invalid credentials");
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
+    }
+
+    public void newVerificationCodeRequest(LoginRequest newVerificationCodeRequest) throws Exception {
+        try {
+            UserDetails user = loadUserByUsername(newVerificationCodeRequest.getEmail());
+            if (!encoder.matches(newVerificationCodeRequest.getPassword(), user.getPassword())) {
+                throw new Exception("Invalid credentials");
+            }
+
+            if (user.isEnabled()) {
+                throw new Exception("User is already verified");
+            }
+
+            verificationAttemptService.newVerificationCode(newVerificationCodeRequest.getEmail());
+        } catch (UsernameNotFoundException e) {
+            throw new Exception("Invalid credentials");
+        } catch (Exception e) {
+            throw new Exception(e.getMessage());
+        }
     }
 }

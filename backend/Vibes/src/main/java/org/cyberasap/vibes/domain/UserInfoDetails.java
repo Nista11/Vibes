@@ -19,6 +19,7 @@ public class UserInfoDetails implements UserDetails {
     private String refreshToken;
     @Getter
     private Date refreshTokenCreationDate;
+    private boolean isEnabled; // is email verified
 
     public UserInfoDetails(UserInfo userInfo) {
         this.username = userInfo.getEmail(); // Use email as username
@@ -26,6 +27,7 @@ public class UserInfoDetails implements UserDetails {
         this.authorities = new ArrayList<>(userInfo.getRoles());
         this.refreshToken = userInfo.getRefreshToken();
         this.refreshTokenCreationDate = userInfo.getRefreshTokenCreationDate();
+        this.isEnabled = userInfo.isEnabled();
     }
 
     @Override
@@ -60,7 +62,7 @@ public class UserInfoDetails implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return isEnabled;
     }
 }
 

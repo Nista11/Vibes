@@ -38,7 +38,11 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("api/user/welcome","/api/user/register", "/api/user/login").permitAll()
+                        .requestMatchers("api/user/welcome",
+                                "/api/user/register",
+                                "/api/user/login",
+                                "/api/user/verify",
+                                "/api/user/new-verification-code").permitAll()
                         .requestMatchers("/api/user/admin/**").hasAuthority(Authority.ROLE_ADMIN)
                         .requestMatchers("/api/user/**").hasAuthority(Authority.ROLE_USER)
                         .anyRequest().authenticated())
