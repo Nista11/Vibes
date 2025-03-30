@@ -37,23 +37,10 @@ public class Authority implements GrantedAuthority {
         return role;
     }
 
-    @Transient
-    public static final String ROLE_ADMIN = "ADMIN";
-    @Transient
-    public static final String ROLE_ADMIN_HAS_AUTHORITY = "hasAuthority('" + ROLE_ADMIN + "')";
-
-    @Transient
-    public static final String ROLE_MODERATOR = "MODERATOR";
-    @Transient
-    public static final String ROLE_MODERATOR_HAS_AUTHORITY = "hasAuthority('" + ROLE_MODERATOR + "')";
-
-    @Transient
-    public static final String ROLE_EVENT_CREATOR = "MODERATOR";
-    @Transient
-    public static final String ROLE_EVENT_CREATOR_HAS_AUTHORITY = "hasAuthority('" + ROLE_EVENT_CREATOR + "')";
-
-    @Transient
-    public static final String ROLE_USER = "USER";
-    @Transient
-    public static final String ROLE_USER_HAS_AUTHORITY = "hasAuthority('" + ROLE_USER + "')";
+    public enum Role {
+        ADMIN,
+        MODERATOR,
+        EVENT_CREATOR,
+        USER
+    }
 }

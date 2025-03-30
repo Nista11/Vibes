@@ -1,9 +1,15 @@
 package org.cyberasap.vibes.service;
 
 import org.cyberasap.vibes.domain.*;
+import org.cyberasap.vibes.jwt.JwtUtil;
 import org.cyberasap.vibes.repository.IAuthorityRepository;
 import org.cyberasap.vibes.repository.IUserInfoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -20,10 +26,13 @@ import java.util.Optional;
 public class UserInfoService implements UserDetailsService {
 
     @Autowired
+    private JwtUtil jwtUtil;
+
+    @Autowired
     private VerificationAttemptService verificationAttemptService;
 
     @Autowired
-    private IUserInfoRepository repository;
+    private IUserInfoRepository userInfoRepository;
 
     @Autowired
     private IAuthorityRepository authorityRepository;
@@ -31,38 +40,13 @@ public class UserInfoService implements UserDetailsService {
     @Autowired
     private PasswordEncoder encoder;
 
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        Optional<UserInfo> userDetail = repository.findByEmail(username); // Assuming 'email' is used as username
-
-        return userDetail.map(UserInfoDetails::new)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
-    }
-
-    public UserInfo loadUserInfoByUsername(String username) throws UsernameNotFoundException {
-        Optional<UserInfo> userInfo = repository.findByEmail(username); // Assuming 'email' is used as username
-
-        return userInfo
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
-    }
-
-    public List<Authority> getRoles(String username) {
-        Optional<UserInfo> userInfo = repository.findByEmail(username);
-
-        return userInfo
-                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username))
-                .getRoles();
-    }
-
-    public boolean registerUser(RegisterRequest registerRequest) throws Exception {
-        Optional<UserInfo> alreadyFoundUserInfo = repository.findByEmail(registerRequest.getEmail());
-
-        if (alreadyFoundUserInfo.isPresent()) {
-            return false;
+    public void registerUser(RegisterRequest registerRequest) throws CustomException {
+        if (userInfoRepository.existsByEmail(registerRequest.getEmail())) {
+            throw new CustomException(CustomErrorCode.USER_ALREADY_EXISTS, "Email already used");
         }
 
-        Authority userAuthority = authorityRepository.findAuthorityByRole(Authority.ROLE_USER)
-                .orElseThrow(() -> new Exception("Authority not found"));
+        Authority userAuthority = authorityRepository.findAuthorityByRole(Authority.Role.USER.toString())
+                .orElseThrow(() -> new CustomException(CustomErrorCode.AUTHORITY_NOT_FOUND, "User role does not exist"));
 
         UserInfo userInfo = UserInfo.builder()
                 .name(registerRequest.getName())
@@ -72,14 +56,27 @@ public class UserInfoService implements UserDetailsService {
                 .isEnabled(false)
                 .build();
 
-        UserInfo savedUser = repository.save(userInfo);
+        UserInfo savedUser = userInfoRepository.save(userInfo);
         verificationAttemptService.createVerificationAttempt(savedUser);
+    }
 
-        return true;
+    @Override
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+        Optional<UserInfo> userDetail = userInfoRepository.findByEmail(username); // Assuming 'email' is used as username
+
+        return userDetail.map(UserInfoDetails::new)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
+    }
+
+    public UserInfo loadUserInfoByUsername(String username) throws CustomException {
+        Optional<UserInfo> userInfo = userInfoRepository.findByEmail(username); // Assuming 'email' is used as username
+
+        return userInfo
+                .orElseThrow(() -> new CustomException(CustomErrorCode.USER_NOT_FOUND, "User not found"));
     }
 
     public String generateNewRefreshToken(String email) throws UsernameNotFoundException  {
-        Optional<UserInfo> userInfoOptional = repository.findByEmail(email);
+        Optional<UserInfo> userInfoOptional = userInfoRepository.findByEmail(email);
 
         if (userInfoOptional.isEmpty()) {
             throw new UsernameNotFoundException("User not found: " + email);
@@ -93,49 +90,65 @@ public class UserInfoService implements UserDetailsService {
         UserInfo userInfo = userInfoOptional.get();
         userInfo.setRefreshToken(newRefreshToken);
         userInfo.setRefreshTokenCreationDate(new Date(System.currentTimeMillis()));
-        repository.save(userInfo);
+        userInfoRepository.save(userInfo);
 
         return newRefreshToken;
     }
 
-    public void verifyUser(VerificationRequest verificationRequest) throws Exception {
+    public void verifyUser(VerificationRequest verificationRequest) throws CustomException {
+        UserInfo user = loadUserInfoByUsername(verificationRequest.getEmail());
+        checkUserAuthenticatedAndNotVerified(user, verificationRequest.getPassword());
+        verificationAttemptService.verify(verificationRequest.getEmail(), verificationRequest.getVerificationCode());
+        user.setEnabled(true);
+        userInfoRepository.save(user);
+    }
+
+    public void newVerificationCodeRequest(LoginRequest newVerificationCodeRequest) throws CustomException {
+        UserInfo user = loadUserInfoByUsername(newVerificationCodeRequest.getEmail());
+        checkUserAuthenticatedAndNotVerified(user, newVerificationCodeRequest.getPassword());
+
+        verificationAttemptService.newVerificationCode(newVerificationCodeRequest.getEmail());
+    }
+
+    public LoginResponse loginUser(LoginRequest loginRequest, AuthenticationManager authenticationManager) throws CustomException {
         try {
-            UserInfo user = loadUserInfoByUsername(verificationRequest.getEmail());
-            if (!encoder.matches(verificationRequest.getPassword(), user.getPassword())) {
-                throw new Exception("Invalid credentials");
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(loginRequest.getEmail(), loginRequest.getPassword())
+            );
+
+            if (authentication.isAuthenticated()) {
+                String refreshToken = generateNewRefreshToken(loginRequest.getEmail());
+                String accessToken = jwtUtil.generateAccessToken(loginRequest.getEmail());
+                List<String> roles = getRoles(loginRequest.getEmail()).stream()
+                        .map(Authority::getAuthority)
+                        .toList();
+
+                return new LoginResponse(accessToken, refreshToken, roles);
+            } else {
+                throw new CustomException(CustomErrorCode.AUTH_INVALID_CREDENTIALS, "Invalid credentials");
             }
-
-            if (user.isEnabled()) {
-                throw new Exception("User is already verified");
-            }
-
-            verificationAttemptService.verify(verificationRequest.getEmail(), verificationRequest.getVerificationCode());
-
-            user.setEnabled(true);
-            repository.save(user);
-        } catch (UsernameNotFoundException e) {
-            throw new Exception("Invalid credentials");
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
+        } catch (DisabledException e) {
+            throw new CustomException(CustomErrorCode.USER_NOT_VERIFIED, "Email is not verified");
+        } catch (BadCredentialsException e) {
+            throw new CustomException(CustomErrorCode.AUTH_INVALID_CREDENTIALS, "Invalid credentials");
         }
     }
 
-    public void newVerificationCodeRequest(LoginRequest newVerificationCodeRequest) throws Exception {
-        try {
-            UserDetails user = loadUserByUsername(newVerificationCodeRequest.getEmail());
-            if (!encoder.matches(newVerificationCodeRequest.getPassword(), user.getPassword())) {
-                throw new Exception("Invalid credentials");
-            }
+    private List<Authority> getRoles(String username) throws CustomException {
+        Optional<UserInfo> userInfo = userInfoRepository.findByEmail(username);
 
-            if (user.isEnabled()) {
-                throw new Exception("User is already verified");
-            }
+        return userInfo
+                .orElseThrow(() -> new CustomException(CustomErrorCode.USER_NOT_FOUND, "User not found"))
+                .getRoles();
+    }
 
-            verificationAttemptService.newVerificationCode(newVerificationCodeRequest.getEmail());
-        } catch (UsernameNotFoundException e) {
-            throw new Exception("Invalid credentials");
-        } catch (Exception e) {
-            throw new Exception(e.getMessage());
+    private void checkUserAuthenticatedAndNotVerified(UserInfo user, String password) throws CustomException {
+        if (!encoder.matches(password, user.getPassword())) {
+            throw new CustomException(CustomErrorCode.AUTH_INVALID_CREDENTIALS, "Invalid credentials");
+        }
+
+        if (user.isEnabled()) {
+            throw new CustomException(CustomErrorCode.USER_ALREADY_VERIFIED, "User is already verified");
         }
     }
 }

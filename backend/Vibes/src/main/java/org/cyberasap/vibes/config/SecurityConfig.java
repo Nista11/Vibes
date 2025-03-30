@@ -36,15 +36,15 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception {
         http
-                .csrf(csrf -> csrf.disable())
+                .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("api/user/welcome",
                                 "/api/user/register",
                                 "/api/user/login",
                                 "/api/user/verify",
                                 "/api/user/new-verification-code").permitAll()
-                        .requestMatchers("/api/user/admin/**").hasAuthority(Authority.ROLE_ADMIN)
-                        .requestMatchers("/api/user/**").hasAuthority(Authority.ROLE_USER)
+                        .requestMatchers("/api/user/admin/**").hasAuthority(Authority.Role.ADMIN.toString())
+                        .requestMatchers("/api/user/**").hasAuthority(Authority.Role.USER.toString())
                         .anyRequest().authenticated())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())

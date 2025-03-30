@@ -72,7 +72,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
                             if (accessTokenIsExpired) { // new access token and refresh token
                                 String newRefreshToken = userInfoService.generateNewRefreshToken(username);
-                                String newAccessToken = jwtUtil.generateToken(username);
+                                String newAccessToken = jwtUtil.generateAccessToken(username);
 
                                 response.setHeader("X-Refresh-Token", newRefreshToken);
                                 response.setHeader("X-Access-Token", newAccessToken);

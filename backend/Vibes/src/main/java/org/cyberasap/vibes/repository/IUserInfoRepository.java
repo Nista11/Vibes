@@ -8,5 +8,6 @@ import java.util.Optional;
 
 @Repository
 public interface IUserInfoRepository extends JpaRepository<UserInfo, Long> {
+    boolean existsByEmail(String email);
     Optional<UserInfo> findByEmail(String email);
 }
