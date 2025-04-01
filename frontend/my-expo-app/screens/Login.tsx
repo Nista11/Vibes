@@ -9,7 +9,7 @@ interface LoginForm {
 export const Login = ({...className}) => {
     const [form, setForm] = React.useState<LoginForm>({email: "", password: ""});
     return (
-        <View className="flex flex-1 flex-col items-center justify-center">
+        <View className="flex flex-1 flex-col bg-violet-100 items-center justify-center">
             <View className="flex flex-col items-center top-0">
                 <Text className={`font-bold text-xl`}>
                     Nu stii ce sa faci diseara?
@@ -22,16 +22,14 @@ export const Login = ({...className}) => {
                 Vibes ✨
             </Text>
             <View className="flex flex-col items-center justify-center">
-                <Text className={`pb-10 text-xl font-bold`}>
-                    Logheaza-te
-                </Text>
                 <View className="flex flex-col gap-y-3 items-center justify-center">
                     <TextInput autoCapitalize='none' className='p-4 bg-white w-[300px] rounded-xl' value={form.email}
                                onChangeText={email => setForm({...form, email})} placeholder='mail@domeniu.com'/>
                     <TextInput autoCapitalize='none' secureTextEntry className='p-4 bg-white w-[300px] rounded-xl'
                                value={form.password}
                                onChangeText={password => setForm({...form, password})} placeholder='********'/>
-                    <TouchableOpacity>
+                </View>
+                    <TouchableOpacity className='pt-8'>
                         <View
                             className="flex flex-col gap-y-3 items-center w-[300px] p-3 rounded-xl bg-black justify-center">
                             <Text className='font-medium text-xl text-white'>
@@ -44,15 +42,16 @@ export const Login = ({...className}) => {
                         <Text className='text-gray-400'>sau</Text>
                         <Text className='w-[120px] h-[1px] bg-gray-400'/>
                     </View>
-                    <Text className='items-center justify-center'>
-                        Nu ai cont?
-                        <TouchableOpacity className='items-center justify-center'>
-                            <Text className='font-extrabold text-purple-500'>Creeaza unul aici!
+                    <View className="flex flex-row items-center justify-center">
+                        <Text className="text-center">
+                            Nu ai cont?{' '}
+                            <Text className="font-extrabold text-purple-500" onPress={() => alert('Navigating to Sign Up')}>
+                                Creeaza unul aici!
                             </Text>
-                        </TouchableOpacity>
-                    </Text>
+                        </Text>
                     </View>
+
+                </View>
             </View>
-        </View>
     )
 }
