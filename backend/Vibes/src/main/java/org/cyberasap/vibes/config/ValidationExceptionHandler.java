@@ -1,5 +1,6 @@
 package org.cyberasap.vibes.config;
 
+import org.cyberasap.vibes.domain.CustomErrorCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -21,6 +22,7 @@ public class ValidationExceptionHandler {
         }
 
         Map<String, Object> responseBody = new HashMap<>();
+        responseBody.put("code", CustomErrorCode.VALIDATION_ERROR.getValue());
         responseBody.put("message", errors);
 
         return ResponseEntity.badRequest().body(responseBody);

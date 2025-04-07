@@ -1,5 +1,6 @@
 package org.cyberasap.vibes.domain;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -29,9 +30,16 @@ public class UserInfo {
     @Column(nullable = false)
     private String password;
 
+    @Column(nullable = false)
+    private boolean isEnabled; // is email verified
+
     private String refreshToken;
 
     private Date refreshTokenCreationDate;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    @JsonBackReference
+    private VerificationAttempt verificationAttempt;
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(

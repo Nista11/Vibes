@@ -6,7 +6,6 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import java.security.Key;
@@ -26,12 +25,12 @@ public class JwtUtil {
         SECRET = secret;
     }
 
-    public String generateToken(String email) { // Use email as username
+    public String generateAccessToken(String email) { // Use email as username
         Map<String, Object> claims = new HashMap<>();
-        return createToken(claims, email);
+        return createAccessToken(claims, email);
     }
 
-    private String createToken(Map<String, Object> claims, String email) {
+    private String createAccessToken(Map<String, Object> claims, String email) {
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(email)

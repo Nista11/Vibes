@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface IAuthorityRepository extends JpaRepository<Authority, Integer> {
+public interface IAuthorityRepository extends JpaRepository<Authority, Long> {
     Optional<Authority> findAuthorityByRole(String role);
 }
