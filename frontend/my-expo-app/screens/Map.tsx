@@ -76,6 +76,7 @@ const MapScreen = () => {
         }
     };
 
+
     return (
         <View className="flex-1 bg-white">
             {/* Top Search Bar */}
