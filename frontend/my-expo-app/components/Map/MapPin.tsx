@@ -10,14 +10,21 @@ interface MapPinProps {
 }
 
 export const MapPin = React.memo(({ event, isSelected, onPress }:MapPinProps) => (
-    <Marker coordinate={event.coordinate} onPress={() => onPress()}>
-        <View className="items-center">
+
+    <Marker
+        coordinate={event.coordinate}
+        tappable={true}
+        onPress={() => onPress()}
+        anchor={{ x: 0.5, y: 1 }}
+    >
+        <View className={`border-2 justify-center items-center rounded-full ${isSelected ? 'border-violet-300' : 'border-white'}`}>
             <Image
-                source={{uri: event.image}}
-                className={isSelected ? `w-12 h-12 rounded-full border-2 border-white bg-gray-300` : `w-10 h-10 rounded-full border-2 border-white bg-gray-300`}
-                resizeMode="contain"
+                source={{ uri: event.image }}
+                className={` w-[30px] h-[30px] bg-white rounded-full `}
+                resizeMode="cover"
             />
-            <View className="w-2 h-2 border-x-[6px] border-t-[10px] border-x-transparent border-t-gray-300" />
         </View>
     </Marker>
+
+
 ));

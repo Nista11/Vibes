@@ -6,7 +6,7 @@ import {
     Pressable,
     Image,
 } from "react-native";
-import MapView, {Callout, Marker} from "react-native-maps";
+import MapView from "react-native-maps";
 import {useNavigation} from "@react-navigation/native";
 import {Ionicons} from "@expo/vector-icons";
 import {MapPin} from "../components/Map/MapPin";
@@ -41,6 +41,7 @@ const sampleEvents: EventType[] = [
 
 const MapScreen = () => {
     const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
+    const [showDetailsTab, setShowDetailsTab] = useState(false); // Track visibility of details tab
     const mapRef = useRef<MapView>(null);
     const navigation = useNavigation();
 
@@ -54,14 +55,15 @@ const MapScreen = () => {
         alert("Filter clicked");
     };
 
-
     const handlePinPress = (event: EventType) => {
         const isSame = selectedPinId === event.id;
 
         if (isSame) {
-            // navigation.navigate("EventDetail", { id: event.id });
+            // Show details tab if it's the same pin selected again
+            setShowDetailsTab(!showDetailsTab);
         } else {
             setSelectedPinId(event.id);
+            setShowDetailsTab(true);
 
             // Center map on pin
             mapRef.current?.animateToRegion(
@@ -76,35 +78,37 @@ const MapScreen = () => {
         }
     };
 
+    const handleTabClick = () => {
+        // Navigate or trigger any action when the tab is clicked
+        alert("Navigate to Event Detail Page");
+    };
 
     return (
         <View className="flex-1 bg-white">
             {/* Top Search Bar */}
-            <View
-                className="absolute z-10 top-0 left-0 right-0 p-4 gap-y-2 pt-10 bg-white shadow-lg">
-            <TextInput
-                placeholder="Azi • 0-30 lei • Muzica, Arta, Petreceri..."
-                className="bg-gray-100 rounded-xl p-4 text-sm"
-            />
-            <View className="flex-row justify-between mt-2">
-                <View className="flex-row gap-x-2">
-                    <Pressable
-                        onPress={handleFilter}
-                        className="bg-gray-200 text-black px-4 py-1 rounded-lg"
-                    >
-                        <Text className="text-xs">Filtre</Text>
-                    </Pressable>
-                    <Pressable
-                        onPress={handleSort}
-                        className="bg-gray-200 px-4 py-1 rounded-lg"
-                    >
-                        <Text className="text-xs">Sortare ▼</Text>
-                    </Pressable>
-
+            <View className="absolute z-10 top-0 left-0 right-0 p-4 gap-y-2 pt-10 bg-white shadow-lg">
+                <TextInput
+                    placeholder="Azi • 0-30 lei • Muzica, Arta, Petreceri..."
+                    className="bg-gray-100 rounded-xl p-4 text-sm"
+                />
+                <View className="flex-row justify-between mt-2">
+                    <View className="flex-row gap-x-2">
+                        <Pressable
+                            onPress={handleFilter}
+                            className="bg-gray-200 text-black px-4 py-1 rounded-lg"
+                        >
+                            <Text className="text-xs">Filtre</Text>
+                        </Pressable>
+                        <Pressable
+                            onPress={handleSort}
+                            className="bg-gray-200 px-4 py-1 rounded-lg"
+                        >
+                            <Text className="text-xs">Sortare ▼</Text>
+                        </Pressable>
+                    </View>
+                    <Text className="text-xs text-gray-500 self-center">34 rezultate</Text>
                 </View>
-                <Text className="text-xs text-gray-500 self-center">34 rezultate</Text>
             </View>
-        </View>
 
             {/* Map */}
             <MapView
@@ -116,18 +120,44 @@ const MapScreen = () => {
                     latitudeDelta: 0.01,
                     longitudeDelta: 0.01,
                 }}
-                onPress={() => setSelectedPinId(null)}
+                onPress={() => {
+                    setSelectedPinId(null);
+                    setShowDetailsTab(false); // Hide details tab when the map is pressed
+                }}
             >
                 {sampleEvents.map((event) => {
                     const isSelected = selectedPinId === event.id;
 
                     return (
-                        <MapPin key={event.id} event={event} isSelected={isSelected} onPress={() => handlePinPress(event)}
+                        <MapPin
+                            key={event.id}
+                            event={event}
+                            isSelected={isSelected}
+                            onPress={() => handlePinPress(event)}
                         />
                     );
                 })}
             </MapView>
 
+            {/* Details Tab (only visible when a pin is selected) */}
+            {showDetailsTab && selectedPinId && (
+                <View
+                    className="flex flex-row justify-between absolute bottom-12 left-0 right-0 bg-white p-4 shadow-lg">\
+                    <View className="flex flex-col"><Text
+                        className="font-bold">{sampleEvents.find(event => event.id === selectedPinId)?.title}</Text>
+                        <Text>{sampleEvents.find(event => event.id === selectedPinId)?.description}</Text>
+                        <Text>{sampleEvents.find(event => event.id === selectedPinId)?.time}</Text></View>
+
+                    <Pressable
+                        onPress={handleTabClick}
+                        className="bg-purple-500 mt-2 p-3 h-12 rounded-lg"
+                    >
+                        <Text className="text-white text-center">Detalii</Text>
+                    </Pressable>
+                </View>
+            )}
+
+            {/* Bottom Tab Bar */}
             <View
                 className="absolute bottom-0 left-0 right-0 bg-white flex-row justify-between px-6 py-3 border-t border-gray-200">
                 <Ionicons name="home-outline" size={24} color="#444"/>
