@@ -33,7 +33,7 @@ public class UserController {
         try {
             userInfoService.registerUser(registerRequest);
             return ResponseEntity.ok().build();
-        } catch(CustomException ex) {
+        } catch (CustomException ex) {
             return ex.toSimpleCustomExceptionResponse();
         } catch (Exception ex) {
             return SimpleCustomException.handleUnknownException("registerUser", ex);
@@ -45,7 +45,7 @@ public class UserController {
         try {
             userInfoService.verifyUser(verificationRequest);
             return ResponseEntity.ok().build();
-        } catch(CustomException ex) {
+        } catch (CustomException ex) {
             return ex.toSimpleCustomExceptionResponse();
         } catch (Exception ex) {
             return SimpleCustomException.handleUnknownException("verifyUser", ex);
@@ -57,7 +57,7 @@ public class UserController {
         try {
             userInfoService.newVerificationCodeRequest(newVerificationCodeRequest);
             return ResponseEntity.ok().build();
-        } catch(CustomException ex) {
+        } catch (CustomException ex) {
             return ex.toSimpleCustomExceptionResponse();
         } catch (Exception ex) {
             return SimpleCustomException.handleUnknownException("newVerificationCode", ex);
@@ -69,7 +69,7 @@ public class UserController {
         try {
             LoginResponse response = userInfoService.loginUser(loginRequest, authenticationManager);
             return ResponseEntity.ok().body(response);
-        } catch(CustomException ex) {
+        } catch (CustomException ex) {
             return ex.toSimpleCustomExceptionResponse();
         } catch (Exception ex) {
             return SimpleCustomException.handleUnknownException("login", ex);

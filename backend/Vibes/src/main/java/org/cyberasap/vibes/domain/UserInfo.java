@@ -37,6 +37,9 @@ public class UserInfo {
 
     private Date refreshTokenCreationDate;
 
+    @OneToMany(mappedBy = "userInfo")
+    private List<Location> location;
+
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     @JsonBackReference
     private VerificationAttempt verificationAttempt;
