@@ -1,15 +1,15 @@
-import React, {useRef, useState} from "react";
+import React, {useEffect, useRef, useState} from "react";
 import {
     View,
     Text,
-    TextInput,
     Pressable,
-    Image,
 } from "react-native";
 import MapView from "react-native-maps";
 import {useNavigation} from "@react-navigation/native";
 import {Ionicons} from "@expo/vector-icons";
 import {MapPin} from "../components/Map/MapPin";
+import Search from "../components/Map/Search";
+import { useDebouncedCallback } from 'use-debounce';
 
 export interface EventType {
     id: string;
@@ -40,15 +40,31 @@ const sampleEvents: EventType[] = [
 ];
 
 const MapScreen = () => {
+    const [events, setEvents] = useState<EventType[]>([]);
+    const [shownEvents, setShownEvents] = useState<EventType[]>([]);
     const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
     const [showDetailsTab, setShowDetailsTab] = useState(false); // Track visibility of details tab
     const mapRef = useRef<MapView>(null);
     const navigation = useNavigation();
 
-    const handleSort = () => {
-        // sort placeholder
-        alert("Sort clicked");
-    };
+    useEffect(() => {
+        setEvents(sampleEvents);
+        setShownEvents(sampleEvents);
+    }, []);
+
+    const handleSearch = useDebouncedCallback((text: string) => {
+        // Filter events based on title including given text
+        if (text.length > 0) {
+            setShownEvents(
+                events.filter(event =>
+                    event.title.toLowerCase().includes(text.toLowerCase()) ||
+                    event.description.toLowerCase().includes(text.toLowerCase())
+                )
+            );
+        } else {
+            setShownEvents(events)
+        }
+    }, 300);
 
     const handleFilter = () => {
         // filter placeholder
@@ -80,35 +96,17 @@ const MapScreen = () => {
 
     const handleTabClick = () => {
         // Navigate or trigger any action when the tab is clicked
-        alert("Navigate to Event Detail Page");
+        // @ts-ignore
+        navigation.navigate('EventDetails')
     };
 
     return (
         <View className="flex-1 bg-white">
             {/* Top Search Bar */}
-            <View className="absolute z-10 top-0 left-0 right-0 p-4 gap-y-2 pt-10 bg-white shadow-lg">
-                <TextInput
-                    placeholder="Azi • 0-30 lei • Muzica, Arta, Petreceri..."
-                    className="bg-gray-100 rounded-xl p-4 text-sm"
-                />
-                <View className="flex-row justify-between mt-2">
-                    <View className="flex-row gap-x-2">
-                        <Pressable
-                            onPress={handleFilter}
-                            className="bg-gray-200 text-black px-4 py-1 rounded-lg"
-                        >
-                            <Text className="text-xs">Filtre</Text>
-                        </Pressable>
-                        <Pressable
-                            onPress={handleSort}
-                            className="bg-gray-200 px-4 py-1 rounded-lg"
-                        >
-                            <Text className="text-xs">Sortare ▼</Text>
-                        </Pressable>
-                    </View>
-                    <Text className="text-xs text-gray-500 self-center">34 rezultate</Text>
-                </View>
-            </View>
+            <Search
+                handleFilter={handleFilter}
+                handleSearch={handleSearch}
+            />
 
             {/* Map */}
             <MapView
@@ -125,7 +123,7 @@ const MapScreen = () => {
                     setShowDetailsTab(false); // Hide details tab when the map is pressed
                 }}
             >
-                {sampleEvents.map((event) => {
+                {shownEvents.map((event) => {
                     const isSelected = selectedPinId === event.id;
 
                     return (
@@ -142,12 +140,16 @@ const MapScreen = () => {
             {/* Details Tab (only visible when a pin is selected) */}
             {showDetailsTab && selectedPinId && (
                 <View
-                    className="flex flex-row justify-between absolute bottom-12 left-0 right-0 bg-white p-4 shadow-lg">\
-                    <View className="flex flex-col"><Text
-                        className="font-bold">{sampleEvents.find(event => event.id === selectedPinId)?.title}</Text>
-                        <Text>{sampleEvents.find(event => event.id === selectedPinId)?.description}</Text>
-                        <Text>{sampleEvents.find(event => event.id === selectedPinId)?.time}</Text></View>
-
+                    className="flex flex-row justify-between absolute bottom-12 left-0 right-0 bg-white p-4 shadow-lg"
+                >
+                    <View className="flex flex-col">
+                        <Text
+                            className="font-bold"
+                        >
+                            {events.find(event => event.id === selectedPinId)?.title}
+                        </Text>
+                        <Text>{events.find(event => event.id === selectedPinId)?.description}</Text>
+                        <Text>{events.find(event => event.id === selectedPinId)?.time}</Text></View>
                     <Pressable
                         onPress={handleTabClick}
                         className="bg-purple-500 mt-2 p-3 h-12 rounded-lg"
@@ -160,12 +162,12 @@ const MapScreen = () => {
             {/* Bottom Tab Bar */}
             <View
                 className="absolute bottom-0 left-0 right-0 bg-white flex-row justify-between px-6 py-3 border-t border-gray-200">
-                <Ionicons name="home-outline" size={24} color="#444"/>
+                <Ionicons name="home-outline" size={24} color="#800080"/>
                 <Ionicons name="sparkles-outline" size={24} color="#444"/>
                 <View className="bg-purple-500 p-3 rounded-full -mt-5">
                     <Ionicons name="add" size={24} color="#fff"/>
                 </View>
-                <Ionicons name="calendar-outline" size={24} color="#444"/>
+                <Ionicons name="calendar-outline" size={24} color="#444" onPress={()=>{navigation.replace("EventList")}} />
                 <Ionicons name="person-outline" size={24} color="#444"/>
             </View>
         </View>

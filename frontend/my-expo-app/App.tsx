@@ -9,6 +9,9 @@ import {Login} from "./screens/Login";
 import {Register} from "./screens/Register";
 import Map from "./screens/Map";
 import {LogBox} from "react-native";
+import {EventDetails} from "./screens/EventDetails";
+import EventList from "./screens/EventList";
+import Profile from "./screens/Profile";
 
 const Stack = createNativeStackNavigator();
 
@@ -24,13 +27,18 @@ export default function App() {
     return (
         <NavigationContainer>
             <Stack.Navigator
-                initialRouteName="Map"
+                initialRouteName="Profile"
                 screenOptions={{
                     headerShown: false
                 }}>
+
                 <Stack.Screen
                     name="Login"
                     component={Login}
+                />
+                <Stack.Screen
+                    name="EventList"
+                    component={EventList}
                 />
                 <Stack.Screen
                     name="Register"
@@ -39,6 +47,14 @@ export default function App() {
                 <Stack.Screen
                     name="Map"
                     component={Map}
+                />
+                <Stack.Screen
+                    name="EventDetails"
+                    component={EventDetails}
+                />
+                <Stack.Screen
+                    name="Profile"
+                    component={Profile}
                 />
             </Stack.Navigator>
         </NavigationContainer>
