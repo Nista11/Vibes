@@ -1,4 +1,4 @@
-package org.cyberasap.vibes.domain;
+package org.cyberasap.vibes.domain.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

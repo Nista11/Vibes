@@ -1,4 +1,4 @@
-package org.cyberasap.vibes.domain;
+package org.cyberasap.vibes.domain.exception;
 
 import org.springframework.http.ResponseEntity;
 

@@ -1,4 +1,4 @@
-package org.cyberasap.vibes.domain;
+package org.cyberasap.vibes.domain.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

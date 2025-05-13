@@ -1,4 +1,4 @@
-package org.cyberasap.vibes.domain;
+package org.cyberasap.vibes.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

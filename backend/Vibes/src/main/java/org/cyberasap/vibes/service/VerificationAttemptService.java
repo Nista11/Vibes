@@ -1,9 +1,9 @@
 package org.cyberasap.vibes.service;
 
-import org.cyberasap.vibes.domain.CustomErrorCode;
-import org.cyberasap.vibes.domain.CustomException;
-import org.cyberasap.vibes.domain.UserInfo;
-import org.cyberasap.vibes.domain.VerificationAttempt;
+import org.cyberasap.vibes.domain.exception.CustomErrorCode;
+import org.cyberasap.vibes.domain.exception.CustomException;
+import org.cyberasap.vibes.domain.entity.UserInfo;
+import org.cyberasap.vibes.domain.entity.VerificationAttempt;
 import org.cyberasap.vibes.repository.IVerificationAttemptRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

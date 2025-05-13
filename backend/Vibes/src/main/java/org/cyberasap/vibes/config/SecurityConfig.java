@@ -1,6 +1,6 @@
 package org.cyberasap.vibes.config;
 
-import org.cyberasap.vibes.domain.Authority;
+import org.cyberasap.vibes.domain.entity.Authority;
 import org.cyberasap.vibes.jwt.JwtAuthFilter;
 import org.cyberasap.vibes.service.UserInfoService;
 import org.cyberasap.vibes.jwt.JwtUtil;
@@ -45,6 +45,7 @@ public class SecurityConfig {
                                 "/api/user/new-verification-code").permitAll()
                         .requestMatchers("/api/user/admin/**").hasAuthority(Authority.Role.ADMIN.toString())
                         .requestMatchers("/api/user/**").hasAuthority(Authority.Role.USER.toString())
+                        .requestMatchers("/api/event/add-location").hasAuthority(Authority.Role.EVENT_CREATOR.toString())
                         .anyRequest().authenticated())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())

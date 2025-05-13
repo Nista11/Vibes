@@ -1,7 +1,7 @@
 package org.cyberasap.vibes.service;
 
-import org.cyberasap.vibes.domain.CustomErrorCode;
-import org.cyberasap.vibes.domain.CustomException;
+import org.cyberasap.vibes.domain.exception.CustomErrorCode;
+import org.cyberasap.vibes.domain.exception.CustomException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;

@@ -1,4 +1,4 @@
-package org.cyberasap.vibes.domain;
+package org.cyberasap.vibes.domain.exception;
 
 
 import lombok.AllArgsConstructor;
@@ -33,7 +33,10 @@ public enum CustomErrorCode {
     VERIFICATION_ATTEMPTS_TIME_LIMIT_BETWEEN_NOT_REACHED(603),
     VERIFICATION_CODE_INVALID(604),
     VERIFICATION_NEW_CODE_TIME_LIMIT_BETWEEN_NOT_REACHED(605),
-    VERIFICATION_NEW_CODE_LIMIT_EXCEEDED(606);
+    VERIFICATION_NEW_CODE_LIMIT_EXCEEDED(606),
+
+    // 700 - Location
+    LOCATION_ALREADY_EXISTS(600);
 
     private final int value;
 }

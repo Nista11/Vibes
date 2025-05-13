@@ -1,6 +1,6 @@
 package org.cyberasap.vibes.repository;
 
-import org.cyberasap.vibes.domain.Authority;
+import org.cyberasap.vibes.domain.entity.Authority;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

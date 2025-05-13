@@ -1,7 +1,7 @@
 package org.cyberasap.vibes.config;
 
 
-import org.cyberasap.vibes.domain.Authority;
+import org.cyberasap.vibes.domain.entity.Authority;
 import org.cyberasap.vibes.repository.IAuthorityRepository;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;

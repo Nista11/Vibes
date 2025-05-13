@@ -1,7 +1,12 @@
 package org.cyberasap.vibes.controller;
 
 import jakarta.validation.Valid;
-import org.cyberasap.vibes.domain.*;
+import org.cyberasap.vibes.domain.exception.CustomException;
+import org.cyberasap.vibes.domain.exception.SimpleCustomException;
+import org.cyberasap.vibes.domain.request.LoginRequest;
+import org.cyberasap.vibes.domain.request.RegisterRequest;
+import org.cyberasap.vibes.domain.request.VerificationRequest;
+import org.cyberasap.vibes.domain.response.LoginResponse;
 import org.cyberasap.vibes.service.UserInfoService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

@@ -1,6 +1,6 @@
 package org.cyberasap.vibes.config;
 
-import org.cyberasap.vibes.domain.CustomErrorCode;
+import org.cyberasap.vibes.domain.exception.CustomErrorCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;

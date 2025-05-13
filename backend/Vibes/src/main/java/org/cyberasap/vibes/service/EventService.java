@@ -1,6 +1,6 @@
 package org.cyberasap.vibes.service;
 
-import org.cyberasap.vibes.domain.AddEventRequest;
+import org.cyberasap.vibes.domain.request.AddEventRequest;
 import org.cyberasap.vibes.repository.IEventRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

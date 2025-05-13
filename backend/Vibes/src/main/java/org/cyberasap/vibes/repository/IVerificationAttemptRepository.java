@@ -1,6 +1,6 @@
 package org.cyberasap.vibes.repository;
 
-import org.cyberasap.vibes.domain.VerificationAttempt;
+import org.cyberasap.vibes.domain.entity.VerificationAttempt;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
