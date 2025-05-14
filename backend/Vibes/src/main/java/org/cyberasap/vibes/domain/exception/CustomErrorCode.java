@@ -36,7 +36,12 @@ public enum CustomErrorCode {
     VERIFICATION_NEW_CODE_LIMIT_EXCEEDED(606),
 
     // 700 - Location
-    LOCATION_ALREADY_EXISTS(600);
+    LOCATION_ALREADY_EXISTS(700),
+    LOCATION_NOT_FOUND(701),
+    LOCATION_DOES_NOT_BELONG_TO_USER(702),
+
+    // 800 - Event
+    EVENT_DATE_IS_IN_THE_PAST(800);
 
     private final int value;
 }

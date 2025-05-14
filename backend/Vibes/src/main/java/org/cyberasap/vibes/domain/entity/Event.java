@@ -32,6 +32,4 @@ public class Event {
     private Date date;
 
     private Integer seats;
-
-    private boolean hasSeat;
 }
