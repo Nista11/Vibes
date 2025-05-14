@@ -43,4 +43,10 @@ public class LocationService {
                 .map(l -> new GetLocationResponse(l.getName(), l.getAddress()))
                 .collect(Collectors.toList());
     }
+
+    public List<GetLocationResponse> getLocations() {
+        return locationRepository.findAll().stream()
+                .map(l -> new GetLocationResponse(l.getName(), l.getAddress()))
+                .collect(Collectors.toList());
+    }
 }

@@ -41,7 +41,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/user/register",
                                 "/api/user/login",
                                 "/api/user/verify",
-                                "/api/user/new-verification-code").permitAll()
+                                "/api/user/new-verification-code",
+                                "/api/location/get-all").permitAll()
                         .requestMatchers("/api/user/admin/**").hasAuthority(Authority.Role.ADMIN.toString())
                         .requestMatchers("/api/user/**").hasAuthority(Authority.Role.USER.toString())
                         .requestMatchers("/api/location/add").hasAuthority(Authority.Role.EVENT_CREATOR.toString())

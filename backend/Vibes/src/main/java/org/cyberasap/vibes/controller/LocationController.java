@@ -55,4 +55,14 @@ public class LocationController {
             return SimpleCustomException.handleUnknownException("getLocationByUser", ex);
         }
     }
+
+    @GetMapping("/get-all")
+    public ResponseEntity<?> getLocations() {
+        try {
+            List<GetLocationResponse> locations = locationService.getLocations();
+            return ResponseEntity.ok().body(locations);
+        } catch (Exception ex) {
+            return SimpleCustomException.handleUnknownException("getLocationByUser", ex);
+        }
+    }
 }
