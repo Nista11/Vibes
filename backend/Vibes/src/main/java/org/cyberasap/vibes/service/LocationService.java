@@ -5,9 +5,13 @@ import org.cyberasap.vibes.domain.entity.UserInfo;
 import org.cyberasap.vibes.domain.exception.CustomErrorCode;
 import org.cyberasap.vibes.domain.exception.CustomException;
 import org.cyberasap.vibes.domain.request.AddLocationRequest;
+import org.cyberasap.vibes.domain.response.GetLocationResponse;
 import org.cyberasap.vibes.repository.ILocationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class LocationService {
@@ -32,5 +36,11 @@ public class LocationService {
                 .build();
 
         locationRepository.save(location);
+    }
+
+    public List<GetLocationResponse> getLocationsByUser(String userEmail) {
+        return locationRepository.findAllByUserInfo_Email(userEmail).stream()
+                .map(l -> new GetLocationResponse(l.getName(), l.getAddress()))
+                .collect(Collectors.toList());
     }
 }
