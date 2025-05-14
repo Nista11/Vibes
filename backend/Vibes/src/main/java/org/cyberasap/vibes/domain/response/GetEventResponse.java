@@ -1,0 +1,38 @@
+package org.cyberasap.vibes.domain.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.cyberasap.vibes.domain.entity.Event;
+
+import java.util.Date;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class GetEventResponse {
+    private String imageLink;
+
+    private String name;
+
+    private GetLocationResponse location;
+
+    private Long duration;
+
+    private Date date;
+
+    private Integer seats;
+
+    public static GetEventResponse fromEvent(Event event) {
+        return GetEventResponse.builder()
+                .imageLink(event.getImageLink())
+                .name(event.getName())
+                .location(GetLocationResponse.fromLocation(event.getLocation()))
+                .duration(event.getDuration())
+                .date(event.getDate())
+                .seats(event.getSeats())
+                .build();
+    }
+}

@@ -42,12 +42,15 @@ public class SecurityConfig {
                                 "/api/user/login",
                                 "/api/user/verify",
                                 "/api/user/new-verification-code",
-                                "/api/location/get-all").permitAll()
+                                "/api/location/get-all",
+                                "/api/event/get-all-by-location/*",
+                                "/api/event/get-all").permitAll()
                         .requestMatchers("/api/user/admin/**").hasAuthority(Authority.Role.ADMIN.toString())
                         .requestMatchers("/api/user/**").hasAuthority(Authority.Role.USER.toString())
                         .requestMatchers("/api/location/add").hasAuthority(Authority.Role.EVENT_CREATOR.toString())
                         .requestMatchers("/api/location/get-all-by-user").hasAuthority(Authority.Role.EVENT_CREATOR.toString())
                         .requestMatchers("/api/event/add").hasAuthority(Authority.Role.EVENT_CREATOR.toString())
+                        .requestMatchers("/api/event/get-all-by-user").hasAuthority(Authority.Role.EVENT_CREATOR.toString())
                         .anyRequest().authenticated())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())

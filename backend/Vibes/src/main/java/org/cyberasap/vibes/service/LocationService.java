@@ -40,13 +40,13 @@ public class LocationService {
 
     public List<GetLocationResponse> getLocationsByUser(String userEmail) {
         return locationRepository.findAllByUserInfo_Email(userEmail).stream()
-                .map(l -> new GetLocationResponse(l.getName(), l.getAddress()))
+                .map(GetLocationResponse::fromLocation)
                 .collect(Collectors.toList());
     }
 
     public List<GetLocationResponse> getLocations() {
         return locationRepository.findAll().stream()
-                .map(l -> new GetLocationResponse(l.getName(), l.getAddress()))
+                .map(GetLocationResponse::fromLocation)
                 .collect(Collectors.toList());
     }
 }

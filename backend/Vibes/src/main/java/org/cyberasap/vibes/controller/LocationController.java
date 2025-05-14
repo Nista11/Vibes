@@ -62,7 +62,7 @@ public class LocationController {
             List<GetLocationResponse> locations = locationService.getLocations();
             return ResponseEntity.ok().body(locations);
         } catch (Exception ex) {
-            return SimpleCustomException.handleUnknownException("getLocationByUser", ex);
+            return SimpleCustomException.handleUnknownException("getLocations", ex);
         }
     }
 }

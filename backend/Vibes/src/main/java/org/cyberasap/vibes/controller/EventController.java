@@ -5,12 +5,16 @@ import org.cyberasap.vibes.domain.request.AddEventRequest;
 import org.cyberasap.vibes.domain.exception.CustomErrorCode;
 import org.cyberasap.vibes.domain.exception.CustomException;
 import org.cyberasap.vibes.domain.exception.SimpleCustomException;
+import org.cyberasap.vibes.domain.response.GetEventResponse;
+import org.cyberasap.vibes.domain.response.GetLocationResponse;
 import org.cyberasap.vibes.jwt.JwtUtil;
 import org.cyberasap.vibes.service.EventService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/event")
@@ -33,6 +37,43 @@ public class EventController {
             return ex.toSimpleCustomExceptionResponse();
         } catch (Exception ex) {
             return SimpleCustomException.handleUnknownException("addEvent", ex);
+        }
+    }
+
+    @GetMapping("/get-all-by-user")
+    public ResponseEntity<?> getEventsByUser(@RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader) {
+        try {
+            String email = JwtUtil.getEmailFromAuthorizationHeader(authHeader);
+            if (email == null) {
+                throw new CustomException(CustomErrorCode.AUTH_INVALID_CREDENTIALS, "Bad credentials");
+            }
+
+            List<GetEventResponse> events = eventService.getEventsByUser(email);
+            return ResponseEntity.ok().body(events);
+        } catch (CustomException ex) {
+            return ex.toSimpleCustomExceptionResponse();
+        } catch (Exception ex) {
+            return SimpleCustomException.handleUnknownException("getEventsByUser", ex);
+        }
+    }
+
+    @GetMapping("/get-all-by-location/{locationName}")
+    public ResponseEntity<?> getEventsByLocation(@PathVariable String locationName) {
+        try {
+            List<GetEventResponse> events = eventService.getEventsByLocation(locationName);
+            return ResponseEntity.ok().body(events);
+        } catch (Exception ex) {
+            return SimpleCustomException.handleUnknownException("getEventsByLocation", ex);
+        }
+    }
+
+    @GetMapping("/get-all")
+    public ResponseEntity<?> getEvents() {
+        try {
+            List<GetEventResponse> events = eventService.getAllEvents();
+            return ResponseEntity.ok().body(events);
+        } catch (Exception ex) {
+            return SimpleCustomException.handleUnknownException("getEvents", ex);
         }
     }
 }
