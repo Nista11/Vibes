@@ -4,6 +4,9 @@ import {
     createStaticNavigation,
     useNavigation,
 } from '@react-navigation/native';
+import regeneratorRuntime from "regenerator-runtime";
+import axios from "axios";
+import storage from "../storage.config";
 
 interface LoginForm {
     email: string;
@@ -13,6 +16,30 @@ interface LoginForm {
 export const Login = ({...className}) => {
     const navigation = useNavigation();
     const [form, setForm] = React.useState<LoginForm>({email: "", password: ""});
+    const API_URL = 'http://192.168.1.102:8080/api';
+
+    const handleSubmit =  () => {
+        axios.post(`${API_URL}/user/login`, {
+            "email": form.email,
+            "password": form.password,
+        })
+            .then(res => {
+                const { accessToken, refreshToken, roles } = res.data;
+                storage.save({
+                    key: 'accessToken',
+                    data: accessToken
+                });
+                storage.save({
+                    key: 'refreshToken',
+                    data: refreshToken
+                });
+                navigation.navigate("Map")
+            })
+            .catch(err => {
+                console.error(err.message);
+            })
+    }
+
     return (
         <View className="flex flex-1 flex-col bg-violet-100 items-center justify-center">
             <View className="flex flex-col items-center top-0">
@@ -34,7 +61,7 @@ export const Login = ({...className}) => {
                                value={form.password}
                                onChangeText={password => setForm({...form, password})} placeholder='********'/>
                 </View>
-                <TouchableOpacity className='pt-8'>
+                <TouchableOpacity className='pt-8' onPress={handleSubmit}>
                     <View
                         className="flex flex-col gap-y-3 items-center w-[300px] p-3 rounded-xl bg-black justify-center">
                         <Text className='font-medium text-xl text-white'>
