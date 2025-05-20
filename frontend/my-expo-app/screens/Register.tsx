@@ -50,7 +50,7 @@ export const Register = ({...className}) => {
                     });
                 })
                 .catch(err => {
-                    console.error(err.message);
+                    console.error(err.response.data);
                 });
         }
     };

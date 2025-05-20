@@ -24,7 +24,7 @@ type VerifyAccountRouteParams = {
 
 export const VerifyAccount = () => {
     const navigation = useNavigation();
-    const API_URL = 'http://192.168.1.102:8080/api';
+    const API_URL = 'http://10.0.2.2:8080/api';
     const route = useRoute<RouteProp<VerifyAccountRouteParams, 'VerifyAccount'>>();
     const { email, password } = route.params;
 

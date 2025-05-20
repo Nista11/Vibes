@@ -1,12 +1,12 @@
-import React from 'react'
+import React, {useContext} from 'react'
 import {Text, TextInput, TouchableOpacity, View} from "react-native";
 import {
     createStaticNavigation,
     useNavigation,
 } from '@react-navigation/native';
-import regeneratorRuntime from "regenerator-runtime";
 import axios from "axios";
 import storage from "../storage.config";
+import {AuthContext} from "../contexts/AuthContext";
 
 interface LoginForm {
     email: string;
@@ -15,8 +15,9 @@ interface LoginForm {
 
 export const Login = ({...className}) => {
     const navigation = useNavigation();
+    const { logIn } = useContext(AuthContext)
     const [form, setForm] = React.useState<LoginForm>({email: "", password: ""});
-    const API_URL = 'http://192.168.1.102:8080/api';
+    const API_URL = 'http://10.0.2.2:8080/api';
 
     const handleSubmit =  () => {
         axios.post(`${API_URL}/user/login`, {
@@ -33,10 +34,13 @@ export const Login = ({...className}) => {
                     key: 'refreshToken',
                     data: refreshToken
                 });
-                navigation.navigate("Map")
+                logIn(form);
+
+                navigation.popToTop()
+                navigation.replace("Map");
             })
             .catch(err => {
-                console.error(err.message);
+                console.error(err.response.data);
             })
     }
 
