@@ -56,22 +56,29 @@ public class EventService {
         eventRepository.save(event);
     }
 
-    public List<GetEventResponse> getEventsByUser(String userEmail) {
+    public List<GetEventResponse> getEventsByUserCreated(String userEmail) {
         return eventRepository.findAllByLocation_UserInfo_Email(userEmail).stream()
                 .map(GetEventResponse::fromEvent)
-                .collect(Collectors.toList());
+                .toList();
+    }
+
+    public List<GetEventResponse> getEventsByUserParticipates(String userEmail) throws CustomException {
+        UserInfo user = userInfoService.loadUserInfoByUsername(userEmail);
+        return user.getParticipatedEvents().stream()
+                .map(GetEventResponse::fromEvent)
+                .toList();
     }
 
     public List<GetEventResponse> getEventsByLocation(String locationName) {
         return eventRepository.findAllByLocation_Name(locationName).stream()
                 .map(GetEventResponse::fromEvent)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public List<GetEventResponse> getAllEvents() {
         return eventRepository.findAll().stream()
                 .map(GetEventResponse::fromEvent)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public void participateAtEvent(Long eventId, String userEmail) throws CustomException {

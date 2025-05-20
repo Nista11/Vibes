@@ -1,7 +1,6 @@
 package org.cyberasap.vibes.controller;
 
 import jakarta.validation.Valid;
-import org.cyberasap.vibes.domain.exception.CustomErrorCode;
 import org.cyberasap.vibes.domain.exception.CustomException;
 import org.cyberasap.vibes.domain.exception.SimpleCustomException;
 import org.cyberasap.vibes.domain.request.AddLocationRequest;
@@ -26,10 +25,6 @@ public class LocationController {
                                          @RequestBody @Valid AddLocationRequest addLocationRequest) {
         try {
             String email = JwtUtil.getEmailFromAuthorizationHeader(authHeader);
-            if (email == null) {
-                throw new CustomException(CustomErrorCode.AUTH_INVALID_CREDENTIALS, "Bad credentials");
-            }
-
             locationService.addLocation(addLocationRequest, email);
             return ResponseEntity.ok().build();
         } catch (CustomException ex) {
@@ -43,10 +38,6 @@ public class LocationController {
     public ResponseEntity<?> getLocationsByUser(@RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader) {
         try {
             String email = JwtUtil.getEmailFromAuthorizationHeader(authHeader);
-            if (email == null) {
-                throw new CustomException(CustomErrorCode.AUTH_INVALID_CREDENTIALS, "Bad credentials");
-            }
-
             List<GetLocationResponse> locations = locationService.getLocationsByUser(email);
             return ResponseEntity.ok().body(locations);
         } catch (CustomException ex) {
