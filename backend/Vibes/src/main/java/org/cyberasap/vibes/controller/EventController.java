@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import org.cyberasap.vibes.domain.request.AddEventRequest;
 import org.cyberasap.vibes.domain.exception.CustomException;
 import org.cyberasap.vibes.domain.exception.SimpleCustomException;
+import org.cyberasap.vibes.domain.response.GetEventDetailedResponse;
 import org.cyberasap.vibes.domain.response.GetEventResponse;
 import org.cyberasap.vibes.jwt.JwtUtil;
 import org.cyberasap.vibes.service.EventService;
@@ -77,6 +78,21 @@ public class EventController {
             return ResponseEntity.ok().body(events);
         } catch (Exception ex) {
             return SimpleCustomException.handleUnknownException("getEvents", ex);
+        }
+    }
+
+    @GetMapping("/get-by-id-auth/{eventId}")
+    public ResponseEntity<?> getByIdAuth(@RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader,
+                                                @PathVariable Long eventId) {
+        try {
+            String email = JwtUtil.getEmailFromAuthorizationHeader(authHeader);
+            GetEventDetailedResponse eventResponse = eventService.getEventByIdAuth(eventId, email);
+
+            return ResponseEntity.ok().body(eventResponse);
+        } catch (CustomException ex) {
+            return ex.toSimpleCustomExceptionResponse();
+        } catch (Exception ex) {
+            return SimpleCustomException.handleUnknownException("getByIdAuth", ex);
         }
     }
 

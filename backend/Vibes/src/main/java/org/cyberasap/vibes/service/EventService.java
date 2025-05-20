@@ -6,6 +6,7 @@ import org.cyberasap.vibes.domain.entity.UserInfo;
 import org.cyberasap.vibes.domain.exception.CustomErrorCode;
 import org.cyberasap.vibes.domain.exception.CustomException;
 import org.cyberasap.vibes.domain.request.AddEventRequest;
+import org.cyberasap.vibes.domain.response.GetEventDetailedResponse;
 import org.cyberasap.vibes.domain.response.GetEventResponse;
 import org.cyberasap.vibes.repository.IEventRepository;
 import org.cyberasap.vibes.repository.ILocationRepository;
@@ -54,6 +55,17 @@ public class EventService {
                 .build();
 
         eventRepository.save(event);
+    }
+
+    public GetEventDetailedResponse getEventByIdAuth(Long eventId, String email) throws CustomException {
+        UserInfo user = userInfoService.loadUserInfoByUsername(email);
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new CustomException(CustomErrorCode.EVENT_NOT_FOUND, "Event with given id not found"));
+
+        boolean userParticipates = user.getParticipatedEvents().stream()
+                .anyMatch(e -> e.getId().equals(eventId));
+
+        return GetEventDetailedResponse.fromEvent(event, userParticipates);
     }
 
     public List<GetEventResponse> getEventsByUserCreated(String userEmail) {
