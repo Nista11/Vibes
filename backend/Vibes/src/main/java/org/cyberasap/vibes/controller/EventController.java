@@ -6,7 +6,6 @@ import org.cyberasap.vibes.domain.exception.CustomErrorCode;
 import org.cyberasap.vibes.domain.exception.CustomException;
 import org.cyberasap.vibes.domain.exception.SimpleCustomException;
 import org.cyberasap.vibes.domain.response.GetEventResponse;
-import org.cyberasap.vibes.domain.response.GetLocationResponse;
 import org.cyberasap.vibes.jwt.JwtUtil;
 import org.cyberasap.vibes.service.EventService;
 import org.springframework.beans.factory.annotation.Autowired;

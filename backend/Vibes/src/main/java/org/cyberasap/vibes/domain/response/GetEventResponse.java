@@ -17,6 +17,8 @@ public class GetEventResponse {
 
     private String name;
 
+    private String description;
+
     private GetLocationResponse location;
 
     private Long duration;
@@ -29,6 +31,7 @@ public class GetEventResponse {
         return GetEventResponse.builder()
                 .imageLink(event.getImageLink())
                 .name(event.getName())
+                .description(event.getDescription())
                 .location(GetLocationResponse.fromLocation(event.getLocation()))
                 .duration(event.getDuration())
                 .date(event.getDate())

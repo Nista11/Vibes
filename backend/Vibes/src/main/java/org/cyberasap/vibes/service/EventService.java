@@ -38,6 +38,7 @@ public class EventService {
         Event event = Event.builder()
                 .imageLink(addEventRequest.getImageLink())
                 .name(addEventRequest.getName())
+                .description(addEventRequest.getDescription())
                 .location(location)
                 .duration(addEventRequest.getDuration())
                 .date(addEventRequest.getDate())

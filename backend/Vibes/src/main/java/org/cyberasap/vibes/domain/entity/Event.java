@@ -19,9 +19,13 @@ public class Event {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(length = 2000)
     private String imageLink;
 
     private String name;
+
+    @Column(length = 4000)
+    private String description;
 
     @ManyToOne
     @JoinColumn(name = "location_id")
@@ -31,5 +35,5 @@ public class Event {
 
     private Date date;
 
-    private Integer seats;
+    private Integer seats; // max seats
 }

@@ -23,16 +23,6 @@ public class UserController {
     @Autowired
     private UserInfoService userInfoService;
 
-    @GetMapping("/get")
-    public String get() {
-        return "Welcome to User Profile";
-    }
-
-    @GetMapping("/admin/get")
-    public String adminProfile() {
-        return "Welcome to Admin Profile";
-    }
-
     @PostMapping("/register")
     public ResponseEntity<?> registerUser(@RequestBody @Valid RegisterRequest registerRequest) {
         try {
