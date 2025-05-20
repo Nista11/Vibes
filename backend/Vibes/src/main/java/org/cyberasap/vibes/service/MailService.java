@@ -15,7 +15,6 @@ public class MailService {
 
     public void sendVerificationEmail(String toEmail, String code) throws CustomException {
         try {
-
             SimpleMailMessage message = new SimpleMailMessage();
             message.setTo(toEmail);
             message.setSubject("Vibes Email Verification Code");
