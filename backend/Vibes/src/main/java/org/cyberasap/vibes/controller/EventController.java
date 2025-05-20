@@ -75,4 +75,23 @@ public class EventController {
             return SimpleCustomException.handleUnknownException("getEvents", ex);
         }
     }
+
+    @PostMapping("/participate/{eventId}")
+    public ResponseEntity<?> participateAtEvent(@RequestHeader(HttpHeaders.AUTHORIZATION) String authHeader,
+                                                @PathVariable Long eventId) {
+        try {
+            String email = JwtUtil.getEmailFromAuthorizationHeader(authHeader);
+            if (email == null) {
+                throw new CustomException(CustomErrorCode.AUTH_INVALID_CREDENTIALS, "Bad credentials");
+            }
+
+            eventService.participateAtEvent(eventId, email);
+
+            return ResponseEntity.ok().build();
+        } catch (CustomException ex) {
+            return ex.toSimpleCustomExceptionResponse();
+        } catch (Exception ex) {
+            return SimpleCustomException.handleUnknownException("participateAtEvent", ex);
+        }
+    }
 }

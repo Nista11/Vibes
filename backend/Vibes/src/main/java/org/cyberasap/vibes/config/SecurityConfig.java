@@ -51,6 +51,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/location/get-all-by-user").hasAuthority(Authority.Role.EVENT_CREATOR.toString())
                         .requestMatchers("/api/event/add").hasAuthority(Authority.Role.EVENT_CREATOR.toString())
                         .requestMatchers("/api/event/get-all-by-user").hasAuthority(Authority.Role.EVENT_CREATOR.toString())
+                        .requestMatchers("/api/event/participate/*").hasAuthority(Authority.Role.USER.toString())
                         .anyRequest().authenticated())
                 .sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())

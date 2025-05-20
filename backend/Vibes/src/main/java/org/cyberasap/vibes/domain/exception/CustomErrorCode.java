@@ -41,7 +41,10 @@ public enum CustomErrorCode {
     LOCATION_DOES_NOT_BELONG_TO_USER(702),
 
     // 800 - Event
-    EVENT_DATE_IS_IN_THE_PAST(800);
+    EVENT_DATE_IS_IN_THE_PAST(800),
+    EVENT_NOT_FOUND(801),
+    EVENT_IS_AT_MAX_CAPACITY(802),
+    EVENT_ALREADY_HAS_USER_AS_PARTICIPANT(803);
 
     private final int value;
 }
