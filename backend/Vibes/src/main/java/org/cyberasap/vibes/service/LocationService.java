@@ -41,12 +41,12 @@ public class LocationService {
     public List<GetLocationResponse> getLocationsByUser(String userEmail) {
         return locationRepository.findAllByUserInfo_Email(userEmail).stream()
                 .map(GetLocationResponse::fromLocation)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public List<GetLocationResponse> getLocations() {
         return locationRepository.findAll().stream()
                 .map(GetLocationResponse::fromLocation)
-                .collect(Collectors.toList());
+                .toList();
     }
 }

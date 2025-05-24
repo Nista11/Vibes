@@ -2,12 +2,15 @@ package org.cyberasap.vibes.service;
 
 import org.cyberasap.vibes.domain.entity.Event;
 import org.cyberasap.vibes.domain.entity.Location;
+import org.cyberasap.vibes.domain.entity.UserInfo;
 import org.cyberasap.vibes.domain.exception.CustomErrorCode;
 import org.cyberasap.vibes.domain.exception.CustomException;
 import org.cyberasap.vibes.domain.request.AddEventRequest;
+import org.cyberasap.vibes.domain.response.GetEventDetailedResponse;
 import org.cyberasap.vibes.domain.response.GetEventResponse;
 import org.cyberasap.vibes.repository.IEventRepository;
 import org.cyberasap.vibes.repository.ILocationRepository;
+import org.cyberasap.vibes.repository.IUserInfoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,6 +25,12 @@ public class EventService {
 
     @Autowired
     ILocationRepository locationRepository;
+
+    @Autowired
+    UserInfoService userInfoService;
+
+    @Autowired
+    IUserInfoRepository userInfoRepository;
 
     public void addEvent(AddEventRequest addEventRequest, String userEmail) throws CustomException {
         Location location = locationRepository.findByName(addEventRequest.getLocationName())
@@ -38,6 +47,7 @@ public class EventService {
         Event event = Event.builder()
                 .imageLink(addEventRequest.getImageLink())
                 .name(addEventRequest.getName())
+                .description(addEventRequest.getDescription())
                 .location(location)
                 .duration(addEventRequest.getDuration())
                 .date(addEventRequest.getDate())
@@ -47,21 +57,63 @@ public class EventService {
         eventRepository.save(event);
     }
 
-    public List<GetEventResponse> getEventsByUser(String userEmail) {
+    public GetEventDetailedResponse getEventByIdAuth(Long eventId, String email) throws CustomException {
+        UserInfo user = userInfoService.loadUserInfoByUsername(email);
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new CustomException(CustomErrorCode.EVENT_NOT_FOUND, "Event with given id not found"));
+
+        boolean userParticipates = user.getParticipatedEvents().stream()
+                .anyMatch(e -> e.getId().equals(eventId));
+
+        return GetEventDetailedResponse.fromEvent(event, userParticipates);
+    }
+
+    public List<GetEventResponse> getEventsByUserCreated(String userEmail) {
         return eventRepository.findAllByLocation_UserInfo_Email(userEmail).stream()
                 .map(GetEventResponse::fromEvent)
-                .collect(Collectors.toList());
+                .toList();
+    }
+
+    public List<GetEventResponse> getEventsByUserParticipates(String userEmail) throws CustomException {
+        UserInfo user = userInfoService.loadUserInfoByUsername(userEmail);
+        return user.getParticipatedEvents().stream()
+                .map(GetEventResponse::fromEvent)
+                .toList();
     }
 
     public List<GetEventResponse> getEventsByLocation(String locationName) {
         return eventRepository.findAllByLocation_Name(locationName).stream()
                 .map(GetEventResponse::fromEvent)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     public List<GetEventResponse> getAllEvents() {
         return eventRepository.findAll().stream()
                 .map(GetEventResponse::fromEvent)
-                .collect(Collectors.toList());
+                .toList();
+    }
+
+    public void participateAtEvent(Long eventId, String userEmail) throws CustomException {
+        Event event = eventRepository.findById(eventId)
+                .orElseThrow(() -> new CustomException(CustomErrorCode.EVENT_NOT_FOUND, "Event with given id not found"));
+
+        UserInfo user = userInfoService.loadUserInfoByUsername(userEmail);
+
+        if (event.getParticipants().size() >= event.getSeats()) {
+            throw new CustomException(CustomErrorCode.EVENT_IS_AT_MAX_CAPACITY, "Event is at max capacity");
+        }
+
+        if (event.getParticipants()
+                .stream().anyMatch(participant -> participant.getEmail().equals(user.getEmail()))) {
+            throw new CustomException(CustomErrorCode.EVENT_ALREADY_HAS_USER_AS_PARTICIPANT,
+                    "User is already participating at this event");
+        }
+
+        Event eventToAdd = Event.builder()
+                .id(event.getId())
+                .build();
+
+        user.getParticipatedEvents().add(eventToAdd);
+        userInfoRepository.save(user);
     }
 }

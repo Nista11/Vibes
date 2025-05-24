@@ -5,6 +5,8 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import org.cyberasap.vibes.domain.exception.CustomErrorCode;
+import org.cyberasap.vibes.domain.exception.CustomException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -62,11 +64,13 @@ public class JwtUtil {
                 .getBody();
     }
 
-    public static String getEmailFromAuthorizationHeader(String header) {
+    public static String getEmailFromAuthorizationHeader(String header) throws CustomException  {
         if (header == null || !header.startsWith("Bearer ")) {
-            return null;
+            throw new CustomException(CustomErrorCode.AUTH_INVALID_CREDENTIALS, "Bad credentials");
         }
+
         String token = header.substring(7);
+
         return Jwts.parser()
                 .setSigningKey(SECRET)
                 .parseClaimsJws(token)

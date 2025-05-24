@@ -41,7 +41,7 @@ public class VerificationAttemptService {
                 .build();
 
         verificationAttemptRepository.save(verificationAttempt);
-        // mailService.sendVerificationEmail(userInfo.getEmail(), code);
+        mailService.sendVerificationEmail(userInfo.getEmail(), code);
     }
 
     public void verify(String email, String verificationCode) throws CustomException {
@@ -76,7 +76,8 @@ public class VerificationAttemptService {
         verificationAttempt.setLastAttemptDate(null);
         verificationAttempt.setCodeCreationAttempts(verificationAttempt.getCodeCreationAttempts() + 1);
         verificationAttemptRepository.save(verificationAttempt);
-        //mailService.sendVerificationEmail(email, code);
+
+        mailService.sendVerificationEmail(email, code);
     }
 
     private void saveNewAttempt(VerificationAttempt verificationAttempt) {

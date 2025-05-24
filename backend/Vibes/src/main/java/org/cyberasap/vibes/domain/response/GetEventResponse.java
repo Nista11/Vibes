@@ -13,9 +13,13 @@ import java.util.Date;
 @NoArgsConstructor
 @Builder
 public class GetEventResponse {
+    private Long id;
+
     private String imageLink;
 
     private String name;
+
+    private String description;
 
     private GetLocationResponse location;
 
@@ -27,8 +31,10 @@ public class GetEventResponse {
 
     public static GetEventResponse fromEvent(Event event) {
         return GetEventResponse.builder()
+                .id(event.getId())
                 .imageLink(event.getImageLink())
                 .name(event.getName())
+                .description(event.getDescription())
                 .location(GetLocationResponse.fromLocation(event.getLocation()))
                 .duration(event.getDuration())
                 .date(event.getDate())
