@@ -17,9 +17,12 @@ export const Login = ({...className}) => {
     const navigation = useNavigation();
     const { logIn } = useContext(AuthContext)
     const [form, setForm] = React.useState<LoginForm>({email: "", password: ""});
+    const [loading, setLoading] = React.useState(false);
+    // TODO: figure out api url for physical device
     const API_URL = 'http://10.0.2.2:8080/api';
 
     const handleSubmit =  () => {
+        setLoading(true);
         axios.post(`${API_URL}/user/login`, {
             "email": form.email,
             "password": form.password,
@@ -36,8 +39,9 @@ export const Login = ({...className}) => {
                 });
                 logIn(form);
 
-                navigation.popToTop()
+                //TODO: bug dupa login ca nu navigheaza direct la map
                 navigation.replace("Map");
+                setLoading(false);
             })
             .catch(err => {
                 console.error(err.response.data);

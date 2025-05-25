@@ -49,7 +49,6 @@ function Routes() {
                     name="VerifyAccount"
                     component={VerifyAccount}
                 />
-                {auth && (<>
                     <Stack.Screen
                         name="EventList"
                         component={EventList}
@@ -65,7 +64,7 @@ function Routes() {
                     <Stack.Screen
                         name="Profile"
                         component={Profile}
-                    /></>)}
+                    />
 
             </Stack.Navigator>
         </NavigationContainer>

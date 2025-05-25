@@ -2,7 +2,7 @@ import axios from "axios";
 import {API_URL} from "./globals";
 import storage from "./storage";
 
-export const get = async (endpoint: string, data: any) => {
+export const get = async (endpoint: string) => {
     const accessToken = await storage.load({
         key: 'accessToken',
         autoSync: true,

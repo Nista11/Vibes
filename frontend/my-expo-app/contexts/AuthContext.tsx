@@ -49,6 +49,7 @@ function AuthProvider({ children }: PropsWithChildren) {
             autoSync: true,
             syncInBackground: true,
         })
+            // potential bug aici unde da load de pe device dar nu exista? idk
             .then(ret => {
                 console.log('Found Access Token: ', ret);
                 const decoded = jwtDecode(ret);

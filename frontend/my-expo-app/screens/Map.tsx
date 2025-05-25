@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from "react";
+import React, {useContext, useEffect, useRef, useState} from "react";
 import {
     View,
     Text,
@@ -9,56 +9,52 @@ import {useNavigation} from "@react-navigation/native";
 import {Ionicons} from "@expo/vector-icons";
 import {MapPin} from "../components/Map/MapPin";
 import Search from "../components/Map/Search";
-import { useDebouncedCallback } from 'use-debounce';
+import {useDebouncedCallback} from 'use-debounce';
+import {get} from "../lib/network";
+import {AuthContext} from "../contexts/AuthContext";
 
-export interface EventType {
-    id: string;
-    title: string;
-    description: string;
-    time: string;
-    coordinate: { latitude: number, longitude: number };
-    image: string;
+export type EventType = {
+    id: number;
+    imageLink: string;
+    name: string;
+    description?: string;
+    location: {
+        name: string;
+        address: string;
+    },
+    duration: number;
+    date: string;
+    seats: number;
 }
-
-const sampleEvents: EventType[] = [
-    {
-        id: "1",
-        title: "Concert Bucovina",
-        description: "@ Insomnia Cafe",
-        time: "11:30 PM",
-        coordinate: {latitude: 46.771, longitude: 23.590},
-        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc3DC_yw26M1oisIJgkMY1Z_BD7DeCp2RYVQ&s",
-    },
-    {
-        id: "2",
-        title: "Street Art Fest",
-        description: "@ Central Park",
-        time: "8:00 PM",
-        coordinate: {latitude: 46.772, longitude: 23.592},
-        image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTc3DC_yw26M1oisIJgkMY1Z_BD7DeCp2RYVQ&s",
-    },
-];
 
 const MapScreen = () => {
     const [events, setEvents] = useState<EventType[]>([]);
     const [shownEvents, setShownEvents] = useState<EventType[]>([]);
-    const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
+    const [selectedPinId, setSelectedPinId] = useState<number | null>(null);
     const [showDetailsTab, setShowDetailsTab] = useState(false); // Track visibility of details tab
     const mapRef = useRef<MapView>(null);
     const navigation = useNavigation();
+    const {user} = useContext(AuthContext);
 
     useEffect(() => {
-        setEvents(sampleEvents);
-        setShownEvents(sampleEvents);
+        const getEvents = async () => {
+            get('event/get-all')
+                .then(res => {
+                    setEvents(res.data);
+                    setShownEvents(res.data);
+                })
+                .catch(err => console.log(err));
+        }
+        getEvents().then();
     }, []);
 
     const handleSearch = useDebouncedCallback((text: string) => {
-        // Filter events based on title including given text
+        // Filter events based on name including given text
         if (text.length > 0) {
             setShownEvents(
                 events.filter(event =>
-                    event.title.toLowerCase().includes(text.toLowerCase()) ||
-                    event.description.toLowerCase().includes(text.toLowerCase())
+                    event.name.toLowerCase().includes(text.toLowerCase()) ||
+                    event.description?.toLowerCase().includes(text.toLowerCase())
                 )
             );
         } else {
@@ -73,7 +69,8 @@ const MapScreen = () => {
 
     const handlePinPress = (event: EventType) => {
         const isSame = selectedPinId === event.id;
-
+        const [lat, lng] = event.location.address.split(",")
+        console.log(lat, lng);
         if (isSame) {
             // Show details tab if it's the same pin selected again
             setShowDetailsTab(!showDetailsTab);
@@ -84,8 +81,8 @@ const MapScreen = () => {
             // Center map on pin
             mapRef.current?.animateToRegion(
                 {
-                    latitude: event.coordinate.latitude,
-                    longitude: event.coordinate.longitude,
+                    latitude: parseFloat(lat),
+                    longitude: parseFloat(lng),
                     latitudeDelta: 0.005,
                     longitudeDelta: 0.005,
                 },
@@ -95,9 +92,11 @@ const MapScreen = () => {
     };
 
     const handleTabClick = () => {
-        // Navigate or trigger any action when the tab is clicked
         // @ts-ignore
-        navigation.navigate('EventDetails')
+        const selectedEvent = events.find(event => event.id === selectedPinId);
+        if (selectedEvent) {
+            navigation.navigate('EventDetails', {event: selectedEvent});
+        }
     };
 
     return (
@@ -146,10 +145,10 @@ const MapScreen = () => {
                         <Text
                             className="font-bold"
                         >
-                            {events.find(event => event.id === selectedPinId)?.title}
+                            {events.find(event => event.id === selectedPinId)?.name}
                         </Text>
                         <Text>{events.find(event => event.id === selectedPinId)?.description}</Text>
-                        <Text>{events.find(event => event.id === selectedPinId)?.time}</Text></View>
+                        <Text>{events.find(event => event.id === selectedPinId)?.duration}</Text></View>
                     <Pressable
                         onPress={handleTabClick}
                         className="bg-purple-500 mt-2 p-3 h-12 rounded-lg"
@@ -167,8 +166,12 @@ const MapScreen = () => {
                 <View className="bg-purple-500 p-3 rounded-full -mt-5">
                     <Ionicons name="add" size={24} color="#fff"/>
                 </View>
-                <Ionicons name="calendar-outline" size={24} color="#444" onPress={()=>{navigation.replace("EventList")}} />
-                <Ionicons name="person-outline" size={24} color="#444"/>
+                <Ionicons name="calendar-outline" size={24} color="#444" onPress={() => {
+                    navigation.replace("EventList")
+                }}/>
+                <Ionicons name="person-outline" size={24} color="#444" onPress={() => {
+                    navigation.replace("Profile", {user})
+                }}/>
             </View>
         </View>
     );

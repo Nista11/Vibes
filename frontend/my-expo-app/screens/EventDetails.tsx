@@ -1,15 +1,38 @@
 import React from "react";
-import {View, Text, Image, ScrollView, TouchableOpacity, Share, Alert} from "react-native";
-import {useNavigation} from "@react-navigation/native";
+import {View, Text, Image, ScrollView, TouchableOpacity, Share, Alert, Linking} from "react-native";
+import {RouteProp, useNavigation, useRoute} from "@react-navigation/native";
+import {User} from "../models/Auth";
+import {EventType} from "./Map";
+
+type EventDetailsRouteParams = {
+    EventDetails: {
+        event: EventType;
+    };
+};
+
 
 export const EventDetails = () => {
+    const route = useRoute<RouteProp<EventDetailsRouteParams, 'EventDetails'>>();
+    const {event} = route.params;
+    console.log("AICI:", event)
+
     const navigation = useNavigation();
 
     const handleShare = async () => {
         const result = await Share.share({
-            message: "Hai la eveniment: Concert Bucovina @ Insomnia Cafe <insert URL aici>"
+            message: `Hai la eveniment: ${event.name} <insert URL aici>`
         });
     }
+
+    const handleParticipate = async () => {
+        //TODO: add API call
+    }
+
+    const openInMaps = () => {
+        const [lat, lng] = event.location.address.split(',').map(Number);
+        const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+        Linking.openURL(url).then();
+    };
 
     return (
         <View>
@@ -24,23 +47,25 @@ export const EventDetails = () => {
                 </TouchableOpacity>
                 {/* Header Image */}
                 <Image
-                    source={{ uri: "https://static.iabilet.ro/img/auto_resized/db/event/01/80/1e/00000277796-2611-720x405-wtm-9b77da06.jpg" }} // Replace with your image
+                    source={{uri: event.imageLink}}
                     className="w-full h-64"
                     resizeMode="cover"
                 />
 
                 {/* Title and Info */}
                 <View className="px-4 py-3 mb-8">
-                    <Text className="text-3xl font-bold">Concert Bucovina</Text>
+                    <Text className="text-3xl font-bold">{event.name}</Text>
                     <View className="flex flex-row justify-between w-full">
                         <Text className="text-sm text-gray-600 mt-1">
                             {/* TODO: maybe add a clickable google maps location? */}
-                            <Text className="text-orange-700 font-semibold">@ Insomnia Cafe</Text> – Str. Universității 2
+                            <TouchableOpacity onPress={openInMaps}>
+                                <Text className="text-purple-500 font-semibold">@ {event.location.name}</Text>
+                            </TouchableOpacity>
                         </Text>
                         {/* Rating */}
                         <View className="flex-row items-center">
-                            <Text>⭐</Text>
-                            <Text className="ml-1 text-yellow-500 font-bold">9.2/10</Text>
+                            <Text>🪑</Text>
+                            <Text className="ml-1 text-yellow-500 font-bold">Locuri: {event.seats}</Text>
                         </View>
                     </View>
 
@@ -85,17 +110,19 @@ export const EventDetails = () => {
             </ScrollView>
             {/* Bottom Buttons */}
             <View className="absolute bottom-0 left-0 right-0 flex-row bg-white border-t border-gray-200 p-3">
-                <TouchableOpacity className="bg-orange-600 flex-1 rounded-xl py-3 items-center" onPress={()=>{ Alert.alert(
-                    "Loc rezervat!",
-                    "Poti vedea evenimentele la care participi in lista de rezervari.",
-                    [
-                        {
-                            text: "OK",
-                            onPress: () => navigation.goBack(), // Go back only when OK is pressed
-                        },
-                    ],
-                    { cancelable: false }
-                );}}>
+                <TouchableOpacity className="bg-orange-600 flex-1 rounded-xl py-3 items-center" onPress={() => {
+                    Alert.alert(
+                        "Loc rezervat!",
+                        "Poti vedea evenimentele la care participi in lista de rezervari.",
+                        [
+                            {
+                                text: "OK",
+                                onPress: () => navigation.goBack(), // Go back only when OK is pressed
+                            },
+                        ],
+                        {cancelable: false}
+                    );
+                }}>
                     <Text className="text-white font-semibold">Rezerva loc</Text>
                 </TouchableOpacity>
 
@@ -104,7 +131,7 @@ export const EventDetails = () => {
                 {/*</TouchableOpacity>*/}
 
                 <TouchableOpacity className="bg-orange-100 rounded-xl p-3 ml-2" onPress={handleShare}>
-                    <Image source={require('../assets/icons8-share-60.png')} className="h-[24px] w-[24px]" />
+                    <Image source={require('../assets/icons8-share-60.png')} className="h-[24px] w-[24px]"/>
                 </TouchableOpacity>
             </View>
         </View>

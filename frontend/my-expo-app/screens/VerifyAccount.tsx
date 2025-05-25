@@ -4,7 +4,6 @@ import {
     createStaticNavigation,
 } from '@react-navigation/native';
 import axios from 'axios';
-import regeneratorRuntime from "regenerator-runtime";
 
 import { RouteProp, useNavigation, useRoute } from '@react-navigation/native';
 
