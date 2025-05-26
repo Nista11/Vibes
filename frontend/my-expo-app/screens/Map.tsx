@@ -109,6 +109,7 @@ const MapScreen = () => {
             <Search
                 handleFilter={handleFilter}
                 handleSearch={handleSearch}
+                no={shownEvents.length}
             />
 
             {/* Map */}
