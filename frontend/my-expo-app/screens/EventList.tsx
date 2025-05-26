@@ -1,14 +1,16 @@
 import {Ionicons} from "@expo/vector-icons";
 import {ScrollView, Text, View} from "react-native";
-import React, {useEffect} from "react";
+import React, {useContext, useEffect} from "react";
 import {EventType} from "./Map";
 import EventCard from "../components/EventList/EventCard";
 import {useNavigation} from "@react-navigation/native";
 import {get} from "../lib/network";
+import {AuthContext} from "../contexts/AuthContext";
 
 
 const EventList = () => {
     const navigation = useNavigation();
+    const {user} = useContext(AuthContext);
 
     const [activeEvents, setActiveEvents] = React.useState<EventType[]>([]);
     const [loading, setLoading] = React.useState(true);
@@ -46,12 +48,14 @@ const EventList = () => {
             <View
                 className="absolute bottom-0 left-0 right-0 bg-white flex-row justify-between px-6 py-3 border-t border-gray-200">
                 <Ionicons name="home-outline" size={24} color="#444" onPress={() => navigation.replace("Map")}/>
-                <Ionicons name="sparkles-outline" size={24} color="#444"/>
-                <View className="bg-purple-500 p-3 rounded-full -mt-5">
+                {user?.roles.some(r => r === "EVENT_CREATOR") && <View className="bg-purple-500 p-3 rounded-full -mt-5">
                     <Ionicons name="add" size={24} color="#fff"/>
-                </View>
-                <Ionicons name="calendar-outline" size={24} color="#800080"/>
-                <Ionicons name="person-outline" size={24} color="#444"/>
+                </View>}
+                <Ionicons name="calendar-outline" size={24} color="#800080"
+                          onPress={() => navigation.replace("EventList")}/>
+                <Ionicons name="person-outline" size={24} color="#444" onPress={() => {
+                    navigation.replace("Profile")
+                }}/>
             </View>
         </View>
     );

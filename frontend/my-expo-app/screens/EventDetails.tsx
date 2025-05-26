@@ -44,17 +44,28 @@ export const EventDetails = () => {
             })
             .catch(err => {
                 console.log(err.response);
-                Alert.alert(
-                    "Eroare!",
-                    "Incearca din nou mai tarziu.",
-                    [
-                        {
-                            text: "OK",
-                            onPress: () => navigation.goBack(), // Go back only when OK is pressed
-                        },
-                    ],
-                    {cancelable: false}
-                );
+                err.status === 400 ?
+                    Alert.alert(
+                        "Eroare!",
+                        "Participi deja la acest eveniment.",
+                        [
+                            {
+                                text: "OK",
+                                onPress: () => navigation.goBack(), // Go back only when OK is pressed
+                            },
+                        ],
+                        {cancelable: false}
+                    ) : Alert.alert(
+                        "Eroare!",
+                        "Incearca din nou mai tarziu.",
+                        [
+                            {
+                                text: "OK",
+                                onPress: () => navigation.goBack(), // Go back only when OK is pressed
+                            },
+                        ],
+                        {cancelable: false}
+                    );
             })
 
     }
