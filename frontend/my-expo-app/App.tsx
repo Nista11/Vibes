@@ -1,6 +1,6 @@
 import {ScreenContent} from 'components/ScreenContent';
 import {StatusBar} from 'expo-status-bar';
-import React, {useContext, useEffect} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
@@ -29,14 +29,14 @@ const Stack = createNativeStackNavigator({
 
 function Routes() {
     const {auth} = useContext(AuthContext);
+
     return (
         <NavigationContainer>
             <Stack.Navigator
-                initialRouteName="Register"
+                initialRouteName={auth ? "Map" : "Login"}
                 screenOptions={{
                     headerShown: false
                 }}>
-
                 <Stack.Screen
                     name="Login"
                     component={Login}
@@ -49,22 +49,22 @@ function Routes() {
                     name="VerifyAccount"
                     component={VerifyAccount}
                 />
-                    <Stack.Screen
-                        name="EventList"
-                        component={EventList}
-                    />
-                    <Stack.Screen
-                        name="Map"
-                        component={Map}
-                    />
-                    <Stack.Screen
-                        name="EventDetails"
-                        component={EventDetails}
-                    />
-                    <Stack.Screen
-                        name="Profile"
-                        component={Profile}
-                    />
+                <Stack.Screen
+                    name="EventList"
+                    component={EventList}
+                />
+                <Stack.Screen
+                    name="Map"
+                    component={Map}
+                />
+                <Stack.Screen
+                    name="EventDetails"
+                    component={EventDetails}
+                />
+                <Stack.Screen
+                    name="Profile"
+                    component={Profile}
+                />
 
             </Stack.Navigator>
         </NavigationContainer>

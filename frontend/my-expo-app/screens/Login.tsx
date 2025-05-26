@@ -15,20 +15,20 @@ interface LoginForm {
 
 export const Login = ({...className}) => {
     const navigation = useNavigation();
-    const { logIn } = useContext(AuthContext)
+    const {logIn} = useContext(AuthContext)
     const [form, setForm] = React.useState<LoginForm>({email: "", password: ""});
     const [loading, setLoading] = React.useState(false);
     // TODO: figure out api url for physical device
     const API_URL = 'http://10.0.2.2:8080/api';
 
-    const handleSubmit =  () => {
+    const handleSubmit = () => {
         setLoading(true);
         axios.post(`${API_URL}/user/login`, {
             "email": form.email,
             "password": form.password,
         })
             .then(res => {
-                const { accessToken, refreshToken, roles } = res.data;
+                const {accessToken, refreshToken, roles} = res.data;
                 storage.save({
                     key: 'accessToken',
                     data: accessToken
@@ -37,6 +37,7 @@ export const Login = ({...className}) => {
                     key: 'refreshToken',
                     data: refreshToken
                 });
+                storage.save({key: 'roles', data: roles});
                 logIn(form);
 
                 //TODO: bug dupa login ca nu navigheaza direct la map
@@ -85,7 +86,8 @@ export const Login = ({...className}) => {
                 <View className="flex flex-row items-center justify-center">
                     <Text className="text-center">
                         Nu ai cont?{' '}
-                        <Text className="font-extrabold text-purple-500" onPress={() => navigation.navigate('Register')}>
+                        <Text className="font-extrabold text-purple-500"
+                              onPress={() => navigation.navigate('Register')}>
                             Creeaza unul aici!
                         </Text>
                     </Text>

@@ -25,7 +25,7 @@ export const get = async (endpoint: string) => {
     return axios.get(`${API_URL}/${endpoint}`, config);
 }
 
-export const post = async (endpoint: string, data: any) => {
+export const post = async (endpoint: string) => {
     const accessToken = await storage.load({
         key: 'accessToken',
         autoSync: true,
@@ -45,5 +45,7 @@ export const post = async (endpoint: string, data: any) => {
         }
     }
 
-    return axios.post(`${API_URL}/${endpoint}`, data, config);
+    console.log(config)
+
+    return axios.post(`${API_URL}/${endpoint}`, config, {timeout: 5000});
 }

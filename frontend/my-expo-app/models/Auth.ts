@@ -6,7 +6,7 @@ export interface Credentials {
 export interface User {
     email: string,
     // password: string,
-    // roles: Role[],
+    roles: Role[],
 }
 
 export interface Role extends String {}

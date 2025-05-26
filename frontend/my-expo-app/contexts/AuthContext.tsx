@@ -17,56 +17,53 @@ const AuthContext = createContext<AuthContextDefaults>({
     user: null,
 } as unknown as AuthContextDefaults);
 
-function AuthProvider({ children }: PropsWithChildren) {
+function AuthProvider({children}: PropsWithChildren) {
     const [auth, setAuth] = useState(false);
-    const [user, setUser] = useState<User | null>(null)
+    const [user, setUser] = useState<User | null>(null);
+    const [loading, setLoading] = useState(true);
 
     const logIn = (credentials: Credentials) => {
         setAuth(true);
-        setUser({
-            // ...credentials,
-            // roles
-            email: credentials.email
-        })
-    }
+        setUser({email: credentials.email, roles: ["USER"]});
+    };
 
     const logOut = () => {
-        console.log('Logged out!')
-        storage.remove({
-            key: 'accessToken',
-        });
-        storage.remove({
-            key: 'refreshToken',
-        });
+        console.log('Logged out!');
+        storage.remove({key: 'accessToken'});
+        storage.remove({key: 'refreshToken'});
         setAuth(false);
-        setUser(null)
-
-    }
+        setUser(null);
+    };
 
     useEffect(() => {
-        storage.load({
-            key: 'accessToken',
-            autoSync: true,
-            syncInBackground: true,
-        })
-            // potential bug aici unde da load de pe device dar nu exista? idk
-            .then(ret => {
-                console.log('Found Access Token: ', ret);
-                const decoded = jwtDecode(ret);
-                const user = { email: decoded.sub as string };
-                setUser(user);
+        Promise.all([
+            storage.load({ key: 'accessToken', autoSync: true, syncInBackground: true }),
+            storage.load({ key: 'roles', autoSync: true, syncInBackground: true })
+        ])
+            .then(([token, roles]) => {
+                console.log('Found Access Token:', token);
+                console.log('Found Roles:', roles);
+
+                const decoded = jwtDecode(token);
+                const email = decoded.sub as string;
+
+                setUser({ email, roles });
                 setAuth(true);
             })
             .catch(err => {
                 console.warn('Access Token not found in storage!', err.message);
             })
+            .finally(() => {
+                setLoading(false);
+            });
     }, []);
 
     return (
-        <AuthContext.Provider value = {{ auth, user, logIn, logOut }}>
-            {children}
+        <AuthContext.Provider value={{auth, user, logIn, logOut}}>
+            {!loading ? children : null}
         </AuthContext.Provider>
-    )
+    );
 }
 
-export { AuthProvider, AuthContext }
+
+export {AuthProvider, AuthContext}

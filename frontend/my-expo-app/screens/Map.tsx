@@ -147,8 +147,14 @@ const MapScreen = () => {
                         >
                             {events.find(event => event.id === selectedPinId)?.name}
                         </Text>
-                        <Text>{events.find(event => event.id === selectedPinId)?.description}</Text>
-                        <Text>{events.find(event => event.id === selectedPinId)?.duration}</Text></View>
+                        <Text>{events.find(event => event.id === selectedPinId)?.location.name}</Text>
+                        <Text>{new Date(events.find(event => event.id === selectedPinId)?.date.split('.')[0].replace(' ', 'T')) .toLocaleString('en-US', {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: 'numeric',
+                            minute: '2-digit',
+                            hour12: true
+                        })} // {events.find(event => event.id === selectedPinId)?.duration} minute</Text></View>
                     <Pressable
                         onPress={handleTabClick}
                         className="bg-purple-500 mt-2 p-3 h-12 rounded-lg"

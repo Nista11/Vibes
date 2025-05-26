@@ -3,18 +3,19 @@ import {View, Text, Image, ScrollView, TouchableOpacity, Share, Alert, Linking} 
 import {RouteProp, useNavigation, useRoute} from "@react-navigation/native";
 import {User} from "../models/Auth";
 import {EventType} from "./Map";
+import {post} from "../lib/network";
 
 type EventDetailsRouteParams = {
     EventDetails: {
         event: EventType;
+        participates?: boolean;
     };
 };
 
 
 export const EventDetails = () => {
     const route = useRoute<RouteProp<EventDetailsRouteParams, 'EventDetails'>>();
-    const {event} = route.params;
-    console.log("AICI:", event)
+    const {event, participates} = route.params;
 
     const navigation = useNavigation();
 
@@ -25,6 +26,25 @@ export const EventDetails = () => {
     }
 
     const handleParticipate = async () => {
+        // console.log("da, se apeleaza corect")
+        console.log(event.id)
+        post(`event/participate/${event.id}`)
+            .then(res => {
+                console.log(res)
+            })
+            .catch(err => console.log(err.response));
+
+        // Alert.alert(
+        //     "Loc rezervat!",
+        //     "Poti vedea evenimentele la care participi in lista de rezervari.",
+        //     [
+        //         {
+        //             text: "OK",
+        //             onPress: () => navigation.goBack(), // Go back only when OK is pressed
+        //         },
+        //     ],
+        //     {cancelable: false}
+        // );
         //TODO: add API call
     }
 
@@ -57,12 +77,11 @@ export const EventDetails = () => {
                     <Text className="text-3xl font-bold">{event.name}</Text>
                     <View className="flex flex-row justify-between w-full">
                         <Text className="text-sm text-gray-600 mt-1">
-                            {/* TODO: maybe add a clickable google maps location? */}
                             <TouchableOpacity onPress={openInMaps}>
                                 <Text className="text-purple-500 font-semibold">@ {event.location.name}</Text>
                             </TouchableOpacity>
                         </Text>
-                        {/* Rating */}
+                        {/* Seats */}
                         <View className="flex-row items-center">
                             <Text>🪑</Text>
                             <Text className="ml-1 text-yellow-500 font-bold">Locuri: {event.seats}</Text>
@@ -71,7 +90,7 @@ export const EventDetails = () => {
 
                     {/* Details */}
                     <View className="flex-row items-center justify-between mt-2">
-                        <Text className="text-gray-500">~2h durata • Muzică • 1km</Text>
+                        <Text className="text-gray-500">~{event.duration}m durata </Text>
                     </View>
 
                     {/* Icons row */}
@@ -91,40 +110,32 @@ export const EventDetails = () => {
                 <View className="px-4 mb-8">
                     <View className="flex-row items-center justify-between mb-4">
                         <Text className="text-2xl font-semibold">Despre eveniment</Text>
-                        <Text className="text-red-500 text-sm">peste 3h 47min</Text>
+                        {/*<Text className="text-red-500 text-sm">peste 3h 47min</Text>*/}
                     </View>
                     <Text className="text-sm text-gray-600 mt-1">
-                        Lorem Ipsum is simply dummy text of the printing and typesetting industry...
+                        {event.description}
                     </Text>
                 </View>
 
                 {/* Location description */}
-                <View className="px-4 mb-4 pb-28">
-                    <Text className="text-2xl font-semibold mb-4">Despre locatie</Text>
-                    <Text className="text-sm text-gray-600 mt-1">
-                        Lorem Ipsum is simply dummy text of the printing and typesetting industry...
-                    </Text>
-                </View>
+                {/*<View className="px-4 mb-4 pb-28">*/}
+                {/*    <Text className="text-2xl font-semibold mb-4">Despre locatie</Text>*/}
+                {/*    <Text className="text-sm text-gray-600 mt-1">*/}
+                {/*        Lorem Ipsum is simply dummy text of the printing and typesetting industry...*/}
+                {/*    </Text>*/}
+                {/*</View>*/}
 
 
             </ScrollView>
             {/* Bottom Buttons */}
             <View className="absolute bottom-0 left-0 right-0 flex-row bg-white border-t border-gray-200 p-3">
-                <TouchableOpacity className="bg-orange-600 flex-1 rounded-xl py-3 items-center" onPress={() => {
-                    Alert.alert(
-                        "Loc rezervat!",
-                        "Poti vedea evenimentele la care participi in lista de rezervari.",
-                        [
-                            {
-                                text: "OK",
-                                onPress: () => navigation.goBack(), // Go back only when OK is pressed
-                            },
-                        ],
-                        {cancelable: false}
-                    );
-                }}>
+                {participates ? <TouchableOpacity disabled className="bg-gray-600 flex-1 rounded-xl py-3 items-center">
+                    <Text className="text-white font-semibold">Participi!</Text>
+                </TouchableOpacity> : <TouchableOpacity className="bg-orange-600 flex-1 rounded-xl py-3 items-center" onPress={
+                    handleParticipate
+                }>
                     <Text className="text-white font-semibold">Rezerva loc</Text>
-                </TouchableOpacity>
+                </TouchableOpacity>}
 
                 {/*<TouchableOpacity className="bg-orange-100 rounded-xl p-3 ml-3">*/}
                 {/*    <Text>ℹ</Text>*/}
