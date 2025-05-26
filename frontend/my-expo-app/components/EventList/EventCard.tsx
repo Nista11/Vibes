@@ -7,7 +7,7 @@ const EventCard = ({id, imageLink, name, description, location, duration, date, 
     const navigation = useNavigation();
 
     const handlePress = () => {
-        navigation.navigate("EventDetails", {id, imageLink, name, description, location, duration, date, seats}, true);
+        navigation.navigate("EventDetails", {event:{id, imageLink, name, description, location, duration, date, seats,}, participates: true});
     }
 
     return (

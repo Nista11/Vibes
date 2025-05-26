@@ -24,7 +24,6 @@ function AuthProvider({children}: PropsWithChildren) {
 
     const logIn = (credentials: Credentials) => {
         setAuth(true);
-        setUser({email: credentials.email, roles: ["USER"]});
     };
 
     const logOut = () => {
@@ -49,6 +48,8 @@ function AuthProvider({children}: PropsWithChildren) {
 
                 setUser({ email, roles });
                 setAuth(true);
+
+                console.log("the user set:", user);
             })
             .catch(err => {
                 console.warn('Access Token not found in storage!', err.message);

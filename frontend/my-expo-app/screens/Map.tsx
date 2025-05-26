@@ -12,6 +12,7 @@ import Search from "../components/Map/Search";
 import {useDebouncedCallback} from 'use-debounce';
 import {get} from "../lib/network";
 import {AuthContext} from "../contexts/AuthContext";
+import storage from "../storage.config";
 
 export type EventType = {
     id: number;
@@ -32,11 +33,14 @@ const MapScreen = () => {
     const [shownEvents, setShownEvents] = useState<EventType[]>([]);
     const [selectedPinId, setSelectedPinId] = useState<number | null>(null);
     const [showDetailsTab, setShowDetailsTab] = useState(false); // Track visibility of details tab
+    const [roles, setRoles] = useState([]);
+
     const mapRef = useRef<MapView>(null);
     const navigation = useNavigation();
     const {user} = useContext(AuthContext);
 
     useEffect(() => {
+        console.log("the user here: ", user)
         const getEvents = async () => {
             get('event/get-all')
                 .then(res => {
@@ -148,7 +152,7 @@ const MapScreen = () => {
                             {events.find(event => event.id === selectedPinId)?.name}
                         </Text>
                         <Text>{events.find(event => event.id === selectedPinId)?.location.name}</Text>
-                        <Text>{new Date(events.find(event => event.id === selectedPinId)?.date.split('.')[0].replace(' ', 'T')) .toLocaleString('en-US', {
+                        <Text>{new Date(events.find(event => event.id === selectedPinId)?.date.split('.')[0].replace(' ', 'T')).toLocaleString('en-US', {
                             month: 'short',
                             day: 'numeric',
                             hour: 'numeric',
@@ -169,9 +173,9 @@ const MapScreen = () => {
                 className="absolute bottom-0 left-0 right-0 bg-white flex-row justify-between px-6 py-3 border-t border-gray-200">
                 <Ionicons name="home-outline" size={24} color="#800080"/>
                 <Ionicons name="sparkles-outline" size={24} color="#444"/>
-                <View className="bg-purple-500 p-3 rounded-full -mt-5">
+                {<View className="bg-purple-500 p-3 rounded-full -mt-5">
                     <Ionicons name="add" size={24} color="#fff"/>
-                </View>
+                </View>}
                 <Ionicons name="calendar-outline" size={24} color="#444" onPress={() => {
                     navigation.replace("EventList")
                 }}/>

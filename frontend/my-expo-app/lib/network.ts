@@ -25,7 +25,7 @@ export const get = async (endpoint: string) => {
     return axios.get(`${API_URL}/${endpoint}`, config);
 }
 
-export const post = async (endpoint: string) => {
+export const post = async (endpoint: string, data: any = {}) => {
     const accessToken = await storage.load({
         key: 'accessToken',
         autoSync: true,
@@ -42,10 +42,9 @@ export const post = async (endpoint: string) => {
         headers: {
             Authorization: `Bearer ${accessToken}`,
             "X-Refresh-Token": `Token ${refreshToken}`
-        }
-    }
+        },
+        timeout: 5000
+    };
 
-    console.log(config)
-
-    return axios.post(`${API_URL}/${endpoint}`, config, {timeout: 5000});
+    return axios.post(`${API_URL}/${endpoint}`, data, config);
 }

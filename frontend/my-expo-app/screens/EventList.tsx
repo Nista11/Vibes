@@ -17,7 +17,7 @@ const EventList = () => {
         console.log("oaijsdio")
         get('event/get-all-by-user-participates').then(res => setActiveEvents(res.data));
         setLoading(false);
-    })
+    }, [])
 
     return (
         <View className="flex-1 bg-white">
@@ -31,11 +31,13 @@ const EventList = () => {
                     <EventCard
                         key={event.id}
                         id={event.id}
-                        title={event.name}
-                        image={event.imageLink}
+                        name={event.name}
+                        imageLink={event.imageLink}
                         description={event.description}
-                        time={event.date}
-                        coordinate={event.location.address}
+                        location={event.location}
+                        duration={event.duration}
+                        date={event.date}
+                        seats={event.seats}
                     />
                 ))}
             </ScrollView>

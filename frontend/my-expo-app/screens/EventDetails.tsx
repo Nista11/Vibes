@@ -16,6 +16,7 @@ type EventDetailsRouteParams = {
 export const EventDetails = () => {
     const route = useRoute<RouteProp<EventDetailsRouteParams, 'EventDetails'>>();
     const {event, participates} = route.params;
+    console.log(event, participates);
 
     const navigation = useNavigation();
 
@@ -26,26 +27,36 @@ export const EventDetails = () => {
     }
 
     const handleParticipate = async () => {
-        // console.log("da, se apeleaza corect")
-        console.log(event.id)
         post(`event/participate/${event.id}`)
             .then(res => {
                 console.log(res)
+                Alert.alert(
+                    "Loc rezervat!",
+                    "Poti vedea evenimentele la care participi in lista de rezervari.",
+                    [
+                        {
+                            text: "OK",
+                            onPress: () => navigation.goBack(), // Go back only when OK is pressed
+                        },
+                    ],
+                    {cancelable: false}
+                );
             })
-            .catch(err => console.log(err.response));
+            .catch(err => {
+                console.log(err.response);
+                Alert.alert(
+                    "Eroare!",
+                    "Incearca din nou mai tarziu.",
+                    [
+                        {
+                            text: "OK",
+                            onPress: () => navigation.goBack(), // Go back only when OK is pressed
+                        },
+                    ],
+                    {cancelable: false}
+                );
+            })
 
-        // Alert.alert(
-        //     "Loc rezervat!",
-        //     "Poti vedea evenimentele la care participi in lista de rezervari.",
-        //     [
-        //         {
-        //             text: "OK",
-        //             onPress: () => navigation.goBack(), // Go back only when OK is pressed
-        //         },
-        //     ],
-        //     {cancelable: false}
-        // );
-        //TODO: add API call
     }
 
     const openInMaps = () => {
@@ -130,12 +141,13 @@ export const EventDetails = () => {
             {/* Bottom Buttons */}
             <View className="absolute bottom-0 left-0 right-0 flex-row bg-white border-t border-gray-200 p-3">
                 {participates ? <TouchableOpacity disabled className="bg-gray-600 flex-1 rounded-xl py-3 items-center">
-                    <Text className="text-white font-semibold">Participi!</Text>
-                </TouchableOpacity> : <TouchableOpacity className="bg-orange-600 flex-1 rounded-xl py-3 items-center" onPress={
-                    handleParticipate
-                }>
-                    <Text className="text-white font-semibold">Rezerva loc</Text>
-                </TouchableOpacity>}
+                        <Text className="text-white font-semibold">Participi deja!</Text>
+                    </TouchableOpacity> :
+                    <TouchableOpacity className="bg-orange-600 flex-1 rounded-xl py-3 items-center" onPress={
+                        handleParticipate
+                    }>
+                        <Text className="text-white font-semibold">Rezerva loc</Text>
+                    </TouchableOpacity>}
 
                 {/*<TouchableOpacity className="bg-orange-100 rounded-xl p-3 ml-3">*/}
                 {/*    <Text>ℹ</Text>*/}

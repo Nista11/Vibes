@@ -37,6 +37,7 @@ export const Login = ({...className}) => {
                     key: 'refreshToken',
                     data: refreshToken
                 });
+                console.log("saving:", roles);
                 storage.save({key: 'roles', data: roles});
                 logIn(form);
 
