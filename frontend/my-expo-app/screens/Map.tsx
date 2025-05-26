@@ -2,7 +2,7 @@ import React, {useContext, useEffect, useRef, useState} from "react";
 import {
     View,
     Text,
-    Pressable,
+    Pressable, TouchableOpacity,
 } from "react-native";
 import MapView from "react-native-maps";
 import {useNavigation} from "@react-navigation/native";
@@ -173,9 +173,9 @@ const MapScreen = () => {
             <View
                 className="absolute bottom-0 left-0 right-0 bg-white flex-row justify-between px-6 py-3 border-t border-gray-200">
                 <Ionicons name="home-outline" size={24} color="#800080"/>
-                {user?.roles.some(r=>r === "EVENT_CREATOR") && <View className="bg-purple-500 p-3 rounded-full -mt-5">
+                {user?.roles.some(r => r === "EVENT_CREATOR") && <TouchableOpacity onPress={() => navigation.replace("CreateEvent")}><View className="bg-purple-500 p-3 rounded-full -mt-5">
                     <Ionicons name="add" size={24} color="#fff"/>
-                </View>}
+                </View></TouchableOpacity>}
                 <Ionicons name="calendar-outline" size={24} color="#444" onPress={() => {
                     navigation.replace("EventList")
                 }}/>

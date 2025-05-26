@@ -41,7 +41,6 @@ export const Login = ({...className}) => {
                 storage.save({key: 'roles', data: roles});
                 logIn(form);
 
-                //TODO: bug dupa login ca nu navigheaza direct la map
                 navigation.replace("Map");
                 setLoading(false);
             })

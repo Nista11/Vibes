@@ -1,18 +1,18 @@
 import React, {useContext, useState} from "react";
-import { View, Text, TextInput, TouchableOpacity, Alert, ScrollView } from "react-native";
+import {View, Text, TextInput, TouchableOpacity, Alert, ScrollView} from "react-native";
 import {Ionicons} from "@expo/vector-icons";
 import {RouteProp, useNavigation, useRoute} from "@react-navigation/native";
 import {User} from "../models/Auth";
 import {AuthContext} from "../contexts/AuthContext";
 
 const Profile = () => {
-    const { logOut, user } = useContext(AuthContext);
+    const navigation = useNavigation();
+    const {logOut, user} = useContext(AuthContext);
 
     const handleLogOut = () => {
         logOut()
         navigation.replace("Login");
     }
-    const navigation = useNavigation();
 
 
     return (
@@ -32,13 +32,17 @@ const Profile = () => {
                     <Text className="text-white font-semibold">Log Out</Text>
                 </TouchableOpacity>
             </ScrollView>
-            <View className="absolute bottom-0 left-0 right-0 bg-white flex-row justify-between px-6 py-3 border-t border-gray-200">
-                <Ionicons name="home-outline" size={24} color="#444" onPress={() => navigation.navigate("Map")} />
-                {user?.roles.some(r=>r === "EVENT_CREATOR") && <View className="bg-purple-500 p-3 rounded-full -mt-5">
-                    <Ionicons name="add" size={24} color="#fff"/>
-                </View>}
-                <Ionicons name="calendar-outline" size={24} color="#444" onPress={() => navigation.navigate("EventList")} />
-                <Ionicons name="person-outline" size={24} color="#800080" />
+            <View
+                className="absolute bottom-0 left-0 right-0 bg-white flex-row justify-between px-6 py-3 border-t border-gray-200">
+                <Ionicons name="home-outline" size={24} color="#444" onPress={() => navigation.navigate("Map")}/>
+                {user?.roles.some(r => r === "EVENT_CREATOR") &&
+                    <TouchableOpacity onPress={() => navigation.replace("CreateEvent")}><View
+                        className="bg-purple-500 p-3 rounded-full -mt-5">
+                        <Ionicons name="add" size={24} color="#fff"/>
+                    </View></TouchableOpacity>}
+                <Ionicons name="calendar-outline" size={24} color="#444"
+                          onPress={() => navigation.navigate("EventList")}/>
+                <Ionicons name="person-outline" size={24} color="#800080"/>
             </View>
         </View>
     );

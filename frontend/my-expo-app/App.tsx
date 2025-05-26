@@ -14,6 +14,7 @@ import EventList from "./screens/EventList";
 import Profile from "./screens/Profile";
 import {VerifyAccount} from "./screens/VerifyAccount";
 import {AuthContext, AuthProvider} from "./contexts/AuthContext";
+import {CreateEvent} from "./screens/CreateEvent";
 
 const Stack = createNativeStackNavigator({
     screens: {
@@ -65,7 +66,10 @@ function Routes() {
                     name="Profile"
                     component={Profile}
                 />
-
+                <Stack.Screen
+                    name="CreateEvent"
+                    component={CreateEvent}
+                />
             </Stack.Navigator>
         </NavigationContainer>
     )

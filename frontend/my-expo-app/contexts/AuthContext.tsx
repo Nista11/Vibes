@@ -23,7 +23,28 @@ function AuthProvider({children}: PropsWithChildren) {
     const [loading, setLoading] = useState(true);
 
     const logIn = (credentials: Credentials) => {
-        setAuth(true);
+        Promise.all([
+            storage.load({ key: 'accessToken', autoSync: true, syncInBackground: true }),
+            storage.load({ key: 'roles', autoSync: true, syncInBackground: true })
+        ])
+            .then(([token, roles]) => {
+                console.log('Found Access Token:', token);
+                console.log('Found Roles:', roles);
+
+                const decoded = jwtDecode(token);
+                const email = decoded.sub as string;
+
+                setUser({ email, roles });
+                setAuth(true);
+
+                console.log("the user set:", user);
+            })
+            .catch(err => {
+                console.warn('Access Token not found in storage!', err.message);
+            })
+            .finally(() => {
+                setLoading(false);
+            });
     };
 
     const logOut = () => {
