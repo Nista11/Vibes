@@ -1,19 +1,32 @@
 import {Modal, Pressable, Text, TouchableOpacity, View} from "react-native";
 import React, {useState} from "react";
+import Slider from "@react-native-community/slider";
+import BouncyCheckbox from "react-native-bouncy-checkbox";
 
 interface FilterModalProps {
-    handleFilter: () => void;
+    handleFilter: (filter: Filter) => void;
+    defaults: Filter;
 }
 
 interface Filter {
-    
+    duration: number;
+    isToday: boolean;
 }
 
-export default function FilterModal({ handleFilter }: FilterModalProps) {
+export default function FilterModal({ handleFilter, defaults }: FilterModalProps) {
     const [isVisible, setIsVisible] = useState(false);
+    const steps = [10, 30, 45, 60, 90, 120, 150, 180, 999];
+    const initialIndex = steps.indexOf(defaults.duration) !== -1 ? steps.indexOf(defaults.duration) : 2;
+    const [index, setIndex] = useState(initialIndex);
+    const [isToday, setIsToday] = useState(defaults.isToday || false);
 
     const handleFilterSave = () => {
-        handleFilter();
+        const filter: Filter = {
+            duration: steps[index],
+            isToday,
+        };
+
+        handleFilter(filter);
         setIsVisible(false)
     }
 
@@ -38,7 +51,27 @@ export default function FilterModal({ handleFilter }: FilterModalProps) {
                         </View>
 
                         {/* Filters */}
-
+                        <View className="flex gap-4 w-full h-[78%] p-4">
+                            <Text className="text-lg text-left">Durata Maxima</Text>
+                            <Slider
+                                step={1}
+                                value={initialIndex}
+                                minimumValue={0}
+                                maximumValue={steps.length - 1}
+                                onValueChange={setIndex}
+                            />
+                            <Text>{index < steps.length - 1 ? steps[index] : `Peste 180`} minute</Text>
+                            <BouncyCheckbox
+                                size={25}
+                                fillColor="#f97316"
+                                unFillColor="#FFFFFF"
+                                text="Evenimente de azi"
+                                textStyle={{ textDecorationLine: "none", color: "#000000" }}
+                                iconStyle={{ borderColor: "#f97316" }}
+                                isChecked={isToday}
+                                onPress={() => setIsToday(!isToday)}
+                            />
+                        </View>
                         {/* Footer */}
                         <TouchableOpacity
                             onPress={handleFilterSave}
@@ -55,7 +88,6 @@ export default function FilterModal({ handleFilter }: FilterModalProps) {
             >
                 <Text className="text-xs">Filtre</Text>
             </Pressable>
-
         </View>
 
     );

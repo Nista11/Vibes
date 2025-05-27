@@ -12,7 +12,6 @@ import Search from "../components/Map/Search";
 import {useDebouncedCallback} from 'use-debounce';
 import {get} from "../lib/network";
 import {AuthContext} from "../contexts/AuthContext";
-import storage from "../storage.config";
 
 export type EventType = {
     id: number;
@@ -28,19 +27,25 @@ export type EventType = {
     seats: number;
 }
 
+interface Filter {
+    duration: number;
+    isToday: boolean;
+}
+
 const MapScreen = () => {
     const [events, setEvents] = useState<EventType[]>([]);
     const [shownEvents, setShownEvents] = useState<EventType[]>([]);
     const [selectedPinId, setSelectedPinId] = useState<number | null>(null);
-    const [showDetailsTab, setShowDetailsTab] = useState(false); // Track visibility of details tab
-    const [roles, setRoles] = useState([]);
-
+    const [showDetailsTab, setShowDetailsTab] = useState(false);
+    const [filterDefaults, setFilterDefaults] = useState({
+        duration: 999,
+        isToday: false,
+    });
     const mapRef = useRef<MapView>(null);
     const navigation = useNavigation();
     const {user} = useContext(AuthContext);
 
     useEffect(() => {
-        console.log("the user here: ", user)
         const getEvents = async () => {
             get('event/get-all')
                 .then(res => {
@@ -66,9 +71,32 @@ const MapScreen = () => {
         }
     }, 300);
 
-    const handleFilter = () => {
-        // filter placeholder
-        alert("Filter clicked");
+    const handleFilter = (filter: Filter) => {
+        console.log("Filter button pressed");
+        console.log(filter)
+        setFilterDefaults(filter);
+
+        const { duration, isToday } = filter;
+
+        let filteredEvents = events;
+
+        if (duration < 999) {
+            filteredEvents = filteredEvents.filter(event => event.duration <= duration);
+        }
+        if (filter.isToday) {
+            const today = new Date();
+            filteredEvents = filteredEvents.filter(event => {
+                const eventDate = new Date(event.date);
+                console.log(eventDate)
+                return (
+                    eventDate.getDate() === today.getDate() &&
+                    eventDate.getMonth() === today.getMonth() &&
+                    eventDate.getFullYear() === today.getFullYear()
+                );
+            });
+        }
+
+        setShownEvents(filteredEvents);
     };
 
     const handlePinPress = (event: EventType) => {
@@ -109,7 +137,8 @@ const MapScreen = () => {
             <Search
                 handleFilter={handleFilter}
                 handleSearch={handleSearch}
-                no={shownEvents.length}
+                filterDefaults={filterDefaults}
+                results={shownEvents.length}
             />
 
             {/* Map */}
@@ -153,7 +182,7 @@ const MapScreen = () => {
                             {events.find(event => event.id === selectedPinId)?.name}
                         </Text>
                         <Text>{events.find(event => event.id === selectedPinId)?.location.name}</Text>
-                        <Text>{new Date(events.find(event => event.id === selectedPinId)?.date.split('.')[0].replace(' ', 'T')).toLocaleString('en-US', {
+                        <Text>{new Date(events.find(event => event.id === selectedPinId)?.date.split('.')[0].replace(' ', 'T')) .toLocaleString('en-US', {
                             month: 'short',
                             day: 'numeric',
                             hour: 'numeric',

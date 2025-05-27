@@ -28,7 +28,10 @@ const EventList = () => {
                 <Text className="text-xl font-bold text-gray-900">📅 Evenimentele tale</Text>
             </View>
 
-            <ScrollView className="bg-white h-full pt-[108px]">
+            <ScrollView className="bg-white h-full" contentContainerStyle={{
+                paddingTop: 108,   // Header height
+                paddingBottom: 100 // Space for bottom nav
+            }}>
                 {activeEvents.map((event) => (
                     <EventCard
                         key={event.id}
@@ -48,9 +51,11 @@ const EventList = () => {
             <View
                 className="absolute bottom-0 left-0 right-0 bg-white flex-row justify-between px-6 py-3 border-t border-gray-200">
                 <Ionicons name="home-outline" size={24} color="#444" onPress={() => navigation.replace("Map")}/>
-                {user?.roles.some(r => r === "EVENT_CREATOR") && <TouchableOpacity onPress={() => navigation.replace("CreateEvent")}><View className="bg-purple-500 p-3 rounded-full -mt-5">
-                    <Ionicons name="add" size={24} color="#fff"/>
-                </View></TouchableOpacity>}
+                {user?.roles.some(r => r === "EVENT_CREATOR") &&
+                    <TouchableOpacity onPress={() => navigation.replace("CreateEvent")}><View
+                        className="bg-purple-500 p-3 rounded-full -mt-5">
+                        <Ionicons name="add" size={24} color="#fff"/>
+                    </View></TouchableOpacity>}
                 <Ionicons name="calendar-outline" size={24} color="#800080"
                           onPress={() => navigation.replace("EventList")}/>
                 <Ionicons name="person-outline" size={24} color="#444" onPress={() => {
