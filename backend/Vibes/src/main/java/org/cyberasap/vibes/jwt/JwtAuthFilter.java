@@ -23,7 +23,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final UserInfoService userInfoService;
     private final JwtUtil jwtUtil;
-    private static final long REFRESH_TOKEN_EXPIRE_DURATION = 31L * 24 * 60 * 60 * 1000; // 31 days
+    private static final long REFRESH_TOKEN_EXPIRE_DURATION = 365L * 24 * 60 * 60 * 1000; // 365 days
 
     @Autowired
     public JwtAuthFilter(UserInfoService userInfoService, JwtUtil jwtUtil) {

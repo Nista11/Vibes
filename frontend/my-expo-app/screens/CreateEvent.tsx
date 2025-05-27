@@ -14,17 +14,17 @@ export const CreateEvent = () => {
 
     const onSubmit = (event: EventType) => {
         post('event/add', event).then(res=>console.log(res.data)).catch(err=>{console.log(err, err.response, err.response.data)});
-        // Alert.alert(
-        //     "Eveniment creat!",
-        //     "Poti vedea evenimentele create pe harta.",
-        //     [
-        //         {
-        //             text: "OK",
-        //             onPress: () => navigation.replace("Map"), // Go back only when OK is pressed
-        //         },
-        //     ],
-        //     {cancelable: false}
-        // );
+        Alert.alert(
+            "Eveniment creat!",
+            "Poti vedea evenimentele create pe harta.",
+            [
+                {
+                    text: "OK",
+                    onPress: () => navigation.replace("Map"), // Go back only when OK is pressed
+                },
+            ],
+            {cancelable: false}
+        );
     }
 
     return (<View className="flex-1 bg-white">

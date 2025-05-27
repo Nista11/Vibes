@@ -18,7 +18,7 @@ import java.util.function.Function;
 
 @Component
 public class JwtUtil {
-    private static final long EXPIRE_DURATION = 30L * 60 * 1000; // 30 minutes
+    private static final long EXPIRE_DURATION = 365L * 24 * 60 * 60 * 1000; // 365 days
 
     public static String SECRET;
 
