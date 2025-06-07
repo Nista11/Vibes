@@ -1,6 +1,7 @@
 import {createContext, PropsWithChildren, useContext, useEffect, useState} from "react";
 import {Credentials, User} from "../models/Auth";
-import storage from "../lib/storage";
+//import storage from "../lib/storage";
+import storage from "../storage.config";
 import axios from "axios";
 import {API_URL} from "../lib/globals";
 import {jwtDecode} from "jwt-decode";
@@ -24,8 +25,10 @@ function AuthProvider({children}: PropsWithChildren) {
 
     const logIn = (credentials: Credentials) => {
         Promise.all([
-            storage.load({ key: 'accessToken', autoSync: true, syncInBackground: true }),
-            storage.load({ key: 'roles', autoSync: true, syncInBackground: true })
+            //storage.load({ key: 'accessToken', autoSync: true, syncInBackground: true }),
+            //storage.load({ key: 'roles', autoSync: true, syncInBackground: true })
+            storage.load({key: 'accessToken'}),
+            storage.load({key: 'roles'})
         ])
             .then(([token, roles]) => {
                 console.log('Found Access Token:', token);

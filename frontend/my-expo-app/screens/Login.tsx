@@ -27,18 +27,20 @@ export const Login = ({...className}) => {
             "email": form.email,
             "password": form.password,
         })
-            .then(res => {
+            .then(async res => {
                 const {accessToken, refreshToken, roles} = res.data;
-                storage.save({
+                await storage.save({
                     key: 'accessToken',
                     data: accessToken
                 });
-                storage.save({
+                await storage.save({
                     key: 'refreshToken',
                     data: refreshToken
                 });
                 console.log("saving:", roles);
-                storage.save({key: 'roles', data: roles});
+                //storage.remove({key: 'roles'});
+                await storage.save({key: 'roles', data: roles});
+
                 logIn(form);
 
                 navigation.replace("Map");
